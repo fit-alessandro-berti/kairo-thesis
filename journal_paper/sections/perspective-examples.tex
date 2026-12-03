@@ -3,7 +3,9 @@
 An IT service desk records when it receives and resolves employee support requests. Frontline receives every request. At 11:15, the desk introduces a routing rule that sends one request per hour to Specialist for resolution. The manager wants to see whether the rule changes the steps in a request, who does the work, or how long requests take. \autoref{tab:example-event-log} gives the synthetic log of 24 events for 12 requests.
 
 \begin{table}[!b]
-  \caption{Complete service-desk event log. Read down the left panel, then down the right. Each group of four rows contains the events in one hourly window.}
+  \caption{Complete service-desk event log. Read down the left panel, then the right.
+    Each group of four rows gives the Receive and Resolve events for two requests in one hour.
+    Frontline receives every request. From 11:15, Specialist resolves one request per hour.}
   \label{tab:example-event-log}
   \centering
   \small
@@ -47,7 +49,11 @@ The intra-case perspective looks at the activity history of a single request thr
 \autoref{tab:example-intra-case} shows how three features describe these histories. At Receive, the current activity is Receive and there is no previous activity, so the first two indicators read Yes and No. The count of Receive-to-Resolve pairs is zero. At Resolve, Receive is the previous activity, the indicators read No and Yes, and the pair count is one. Every case follows these two steps, so each hour supplies two rows of each kind. An activity-only view gives the manager the same mix of histories before and after the change in routing.
 
 \begin{table*}[!htbp]
-  \caption{Activity features for cases 5 and 7. Both cases give the same feature row at each event.}
+  \caption{Intra-case features for case 5 before the routing change and case 7 after it.
+    Each row describes the history through the event named in the first column.
+    Yes and No give the values one and zero for the two activity indicators.
+    The last column counts how often Receive is followed immediately by Resolve in that history.
+    Both cases give the same two feature rows.}
   \label{tab:example-intra-case}
   \centering
   \small
@@ -65,7 +71,10 @@ The intra-case perspective looks at the activity history of a single request thr
 \begin{figure*}[!htbp]
   \centering
   \input{figures/intra-case}
-  \caption{Cases 5 and 7 have the same activity history at Receive and at Resolve. Shading marks the current event.}
+  \caption{Activity histories at Receive and Resolve for cases 5 and 7.
+    The shaded box marks the event being described. At receipt, the history contains only Receive.
+    At resolution, the arrow shows that Resolve immediately follows Receive within the case.
+    Case 5 reaches resolution before the routing change and case 7 after it. Both follow the same steps in the same order.}
   \label{fig:example-intra-case}
 \end{figure*}
 
@@ -77,7 +86,10 @@ The event counts in \autoref{tab:example-resource} follow from those assignments
 The handover share uses only handovers that start at Frontline. Specialist receives the only one in $W_{\mathrm d}$, so its share is 100\%. The mean handover gap is 40 minutes because it averages a single interval, from 11:29 to 12:09. That gap measures the time between the two recorded events. A timestamp for the transfer itself would tell the manager when the request changed teams. In $W_{\mathrm c}$ there are no handovers, so both handover measures follow the zero convention in \Cref{sec:implementation-library}.
 
 \begin{table*}[!htbp]
-  \caption{Team assignments and handovers by window start. The handover entries are zero when the window contains no handovers.}
+  \caption{Resource features for the last hour before the 11:15 routing change and the first hour under the new rule.
+    In $W_{\mathrm d}$, Specialist performs one of the two resolutions (50\%) and receives the only handover from Frontline (100\%).
+    The mean handover gap of 40 minutes uses the single interval from case 7's Receive to its Resolve.
+    The table records the two handover measures as zero in $W_{\mathrm c}$, where Frontline handles both requests from receipt to resolution.}
   \label{tab:example-resource}
   \centering
   \small
@@ -97,7 +109,11 @@ The handover share uses only handovers that start at Frontline. Specialist recei
 \begin{figure*}[!htbp]
   \centering
   \input{figures/resource}
-  \caption{Frontline receives case 7 and Specialist resolves it. The dashed arrow marks a handover in the hour beginning at 11:15.}
+  \caption{Team assignments for the two requests in each hour around the routing change.
+    Time runs from left to right within each hour, and the lanes identify which team performs each event.
+    An open circle marks Receive and a square marks Resolve.
+    The dashed arrow connects case 7's Receive at Frontline to its Resolve at Specialist.
+    The handover belongs to $W_{\mathrm d}$ because Specialist resolves the request during that window.}
   \label{fig:example-resource}
 \end{figure*}
 
@@ -109,7 +125,10 @@ The inter-case perspective summarizes workload and timing across all the request
 Each request starts and finishes in the same window and contributes just one gap. That is why the mean gap within cases here also gives the mean time from receipt to resolution for the hour.
 
 \begin{table*}[!t]
-  \caption{Case counts and elapsed time by window start. The mean time from Receive to Resolve rises by 10 minutes.}
+  \caption{Hourly workload and elapsed time around the routing change.
+    An active case has at least one event in the window. Both hours contain two arrivals and two completions, with two events per active case.
+    Each request contributes one gap from Receive to Resolve.
+    The mean of those gaps rises from 20 minutes in $W_{\mathrm c}$ to 30 minutes in $W_{\mathrm d}$ because case 7 takes 40 minutes.}
   \label{tab:example-inter-case}
   \centering
   \small
@@ -129,7 +148,10 @@ Each request starts and finishes in the same window and contributes just one gap
 \begin{figure*}[!t]
   \centering
   \input{figures/inter-case}
-  \caption{Each line connects a Receive event (open circle) to its Resolve event (square). Case 7 takes 40 minutes, raising the mean for its window to 30 minutes.}
+  \caption{Elapsed time from receipt to resolution for each request in the hours beginning at 10:15 and 11:15.
+    The open circle marks Receive and the square marks Resolve. Each line spans the time between those events, including any waiting.
+    The band below each panel shows the mean of its two gaps. Both requests in $W_{\mathrm c}$ take 20 minutes.
+    In $W_{\mathrm d}$, the 40-minute gap for case 7 and the 20-minute gap for case 8 give a mean of 30 minutes.}
   \label{fig:example-inter-case}
 \end{figure*}
 
