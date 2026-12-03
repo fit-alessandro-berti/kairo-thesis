@@ -7,17 +7,21 @@ Kairo constructs feature matrices from the event log, scales and optionally redu
 Kairo uses three perspectives on the same event log to describe case progress, resource use, and conditions across cases.
 
 \begin{Definition}[Perspective]\label{def:perspective}
-A perspective $p$ for an event log $L$ pairs an aspect of behavior with an observation sequence $\sigma_p$. Its observations form $O_p=\operatorname{set}(\sigma_p)$. The map $t_p\colon O_p\to\mathbb R$ gives each observation's anchor time. A fixed domain $X$ and value map $v\colon O_p\to X$ give the measurement rule $(O_p,X,v,t_p)$ of \Cref{def:process-behavior}, with behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(X)$. Under this rule, a drift episode $[b,d]$ of \Cref{def:drift} covers a transition from $\mathcal P_p^-$ to a distinct $\mathcal P_p^+$, both in $\mathcal D(X)$.
+A perspective $p$ on an event log $L$ pairs an aspect of behavior with the ordered list $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations. For the intra-case perspective, the entries are the log events, ordered by timestamp with input position breaking ties (\Cref{def:ordered-log}). For the resource and inter-case perspectives, the entries are feature windows in start-time order (\Cref{def:feature-windows}). The observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
+
+A fixed domain $X$ and value map $v\colon O_p\to X$ give the measurement rule $(O_p,X,v,t_p)$ of \Cref{def:process-behavior}, with behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(X)$. Under this rule, a drift episode $[b,d]$ of \Cref{def:drift} covers a transition from $\mathcal P_p^-$ to a distinct $\mathcal P_p^+$, both in $\mathcal D(X)$.
 \end{Definition}
 
 The feature rows are used to learn the states of \Cref{def:state-model}. The fitted state labels are the measured values in \Cref{def:state-distributions}.
 
 \begin{Definition}[Feature map]\label{def:feature-map}
-For a perspective $p$ of \Cref{def:perspective}, the map $x_p\colon O_p\to\mathbb R^{d_p}$ gives one feature row per observation. A feature group contains coordinates computed by the same rule, such as one count per resource. The same groups are used throughout the log, giving $d_p\in\mathbb N$ coordinates per row. Ratios with zero denominators, means without values, and sample standard deviations from fewer than two values are set to zero. Within-case gaps and event durations are expressed in minutes.
+For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns one row $x_p(o)$ to each observation $o\in O_p$. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every row in the log.
 \end{Definition}
 
 \begin{Definition}[Feature windows]\label{def:feature-windows}
-For a perspective $p$ with calendar-window observations, the feature width $\delta_p\in\mathbb R_{>0}$ and alignment determine the sequence $\sigma_p=\mathcal W_{\delta_p}[L]\in\mathcal I^*$ of \Cref{def:calendar-grid}. A feature window is an interval $W\in O_p$ with event set $E_W$ and anchor $t_p(W)=b(W)$. The sequence retains intervals with $E_W=\varnothing$.
+A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
+
+For each window $W\in O_p$, $E_W$ contains the events whose timestamps fall in $W$. The time anchor is the start of the window, $t_p(W)=b(W)$. The sequence includes windows with no events.
 \end{Definition}
 
 \subsubsection{Intra-Case Perspective}
@@ -88,7 +92,7 @@ For a window $W\in O_{\mathrm{inter}}$ of \Cref{def:inter-perspective}, the even
 \begin{itemize}
   \item \textbf{Active cases.} The count is $|C_W|$.
   \item \textbf{Arrivals and completions.} The counts use the case endpoints from \Cref{def:case-history} and are $|\{c_0\in C:s_{c_0}\in W\}|$ and $|\{c_0\in C:f_{c_0}\in W\}|$, respectively.
-  \item \textbf{Events per active case.} The ratio $|E_W|/|C_W|$ is in $\mathbb R_{\geq0}$ under the zero-denominator convention of \Cref{def:feature-map}.
+  \item \textbf{Events per active case.} The feature is $|E_W|/|C_W|$ when $C_W\ne\varnothing$ and zero otherwise.
   \item \textbf{Within-case gaps.} The features are the mean and sample standard deviation of $(g(e):e\in E_W,\ e^-\text{ exists})$ using \Cref{def:case-history}. Each gap contributes to the window of its later event.
   \item \textbf{Stalled cases.} For a stall threshold $\eta_{\mathrm{stall}}\in\mathbb R_{>0}$, a case is stalled if $d(W)$ lies strictly between consecutive events and the time since the earlier event exceeds that threshold. Using the successor $e^+$ from \Cref{def:case-history}, the count is
   \[
