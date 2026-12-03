@@ -8,12 +8,12 @@ A case is an instance of a process, such as a request handled by a service team.
 A case-centric event log $L$ has a finite, nonempty set $E$ of event identities. The following maps give values for each $e\in E$.
 \begin{itemize}
   \item \textbf{Case and activity.} The maps $c$ and $a$ give the case $c(e)$ and activity $a(e)$ of each event $e\in E$. The observed case and activity sets are $C=\{c(e):e\in E\}$ and $A=\{a(e):e\in E\}$.
-  \item \textbf{Time and input position.} The timestamp $t(e)$ is a point on a common time axis. The input position $i(e)$ numbers the records from $1$ to $|E|$ in input order, with one position per event.
-  \item \textbf{Optional fields.} Each optional field takes value $\bot$ when missing. The resource is $r(e)$, with observed resource set $R=\{r(e):e\in E,\ r(e)\ne\bot\}$. The event duration $\operatorname{dur}(e)$ is recorded directly or computed as completion time minus start time if those times are available. For a recorded attribute $\alpha$, $v_\alpha(e)$ is its value on the event.
+  \item \textbf{Time and input position.} The timestamp $t(e)$ is a point on a common time axis, on which a difference between two timestamps is an elapsed duration. The input position $i(e)$ numbers the records from $1$ to $|E|$ in input order, with one position per event.
+  \item \textbf{Optional fields.} Each optional field takes value $\bot$ when missing. The resource is $r(e)$, with observed resource set $R=\{r(e):e\in E,\ r(e)\ne\bot\}$. The event duration $\operatorname{dur}(e)$ is recorded directly or computed as completion time minus start time if those times are available. For a recorded attribute $\alpha$, $v_\alpha(e)$ is its value on the event. A case attribute describes the case and can be recorded on each of its events.
 \end{itemize}
 \end{Definition}
 
-Distinct events may carry the same case, activity, timestamp, and optional values. A case attribute, such as request category, describes a case and can be stored on each of its events. \Cref{def:ordered-log} preserves event identities when extracting the sequence of a single case.
+Distinct events may carry the same case, activity, timestamp, and optional values. \Cref{def:ordered-log} preserves event identities when extracting the sequence of a single case.
 
 \begin{Definition}[Ordered event sequences]\label{def:ordered-log}
 Fix a log as in \Cref{def:event-log}.
@@ -37,39 +37,39 @@ For a case $c_0\in C$ with trace $\tau_{c_0}$ from \Cref{def:ordered-log}, consi
 
 The interpretation of the within-case gap in \Cref{def:case-history} depends on whether the log records, for example, activity starts or completions.
 
-\subsection{Calendar Windows}
+\subsection{Calendar Windows in an Event Log}\label{sec:calendar-windows}
 
-\Cref{def:calendar-grid} forms windows by restricting an ordered sequence to successive time intervals. It applies to event timestamps and, later, to the time anchors of observations derived from the log.
+Calendar windows group recorded events over equal durations. Start with the time scale of interest, such as an hour for changes within a working day or a day for changes in daily volume. Check how many events contribute to each resource summary and how many distinct cases contribute to each inter-case summary. If those counts are sparse, increase the grid width to pool more evidence at a coarser time resolution. \Cref{sec:assessment-config} specifies how we choose widths for the benchmark.
 
-\begin{Definition}[Calendar windows of a timed sequence]\label{def:calendar-grid}
-Let $\sigma=(u_1,\ldots,u_m)$ be a finite sequence and $T$ a map assigning each entry a time anchor, with $T(u_1)\leq\cdots\leq T(u_m)$ for a nonempty sequence. For events, $T=t$.
+\begin{Definition}[Calendar windows of an event log]\label{def:calendar-grid}
+Fix an event log $L$ with event set $E$ and timestamps $t(e)$ as in \Cref{def:event-log}. Let $t_{\min}$ and $t_{\max}$ be the timestamps of the first and last events in $\sigma(E)$ from \Cref{def:ordered-log}.
 \begin{itemize}
-  \item \textbf{Grid.} For a width $\delta>0$ and a fixed origin $b_\star$, the grid $\mathcal W_\delta$ is the ordered family of intervals
+  \item \textbf{Grid.} The origin $b_\star$ is a fixed window boundary on the log's time axis. For the UTC grids in this paper, it is the Unix epoch, 00:00 UTC on 1 January 1970. For a fixed elapsed width $\delta>0$, the grid $\mathcal W_\delta$ consists of the half-open intervals
   \[
      W_j(\delta)=[b_\star+j\delta,\ b_\star+(j+1)\delta),
      \qquad j\in\mathbb Z.
   \]
-  Write $b(W)$ and $d(W)$ for the start and end of an interval $W$.
-  \item \textbf{Window contents.} Each interval $W\in\mathcal W_\delta$ indexes a window containing the subsequence $\sigma_W=(u_i:T(u_i)\in W)$ in its original order. For the full event sequence, $E_W=\operatorname{set}(\sigma(E)_W)$ is the set of events in that window.
-  \item \textbf{Covering grid segment.} For a nonempty $\sigma$, $\mathcal W_\delta[\sigma]$ consists of the consecutive intervals from the one containing $T(u_1)$ to the one containing $T(u_m)$, inclusive. It includes intervals whose subsequence is empty.
+  Write $b(W)$ and $d(W)$ for the start and end of interval $W$. The interval with index zero starts at $b_\star$.
+  \item \textbf{Window contents.} Each interval $W\in\mathcal W_\delta$ indexes a window with event set $E_W=\{e\in E:t(e)\in W\}$. Its ordered event sequence is $\sigma(E_W)$.
+  \item \textbf{Covering grid segment.} List the intervals from the one containing $t_{\min}$ through the one containing $t_{\max}$, inclusive. The resulting sequence $\mathcal W_\delta[L]$ retains every intervening interval, including empty windows.
 \end{itemize}
 \end{Definition}
 
-The half-open intervals in \Cref{def:calendar-grid} assign a boundary timestamp to the interval that starts there. The UTC grids used in the assessment are aligned to the epoch.
+The half-open intervals in \Cref{def:calendar-grid} assign a boundary timestamp to the window that starts there.
 
 \begin{Example}[A case spanning several windows]\label{ex:window-boundary}
-Consider a trace with events at 09:15 and 11:00 on a grid aligned to the hour. With a width of one hour, the events belong to the windows starting at 09:00 and 11:00, respectively. The window starting at 10:00 has an empty subsequence.
+Consider a log with two events of one case at 09:15 and 11:00 UTC on the same day. On the hourly grid, the covering segment has three windows starting at 09:00, 10:00, and 11:00 UTC. The first and last windows hold one event each. The 10:00 window is empty.
 \end{Example}
 
 \subsection{Concept Drift}
 
-Changes in process behavior can occur at a particular time or develop over an interval. \Cref{def:drift} represents both forms as episodes with temporal bounds, which are also used for the benchmark annotations.
+Changes in a process can affect a particular aspect of its behavior, such as the resources that perform an activity or the time between events. \Cref{def:drift} describes such changes and fixes the form of the episode bounds used in \Cref{sec:assessment-logs}.
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
-For a chosen aspect of process behavior, let $\mathcal P(t)$ denote its distribution at time $t$. A concept drift episode is an interval over which the process changes from distribution $\mathcal P^-$ before the episode to a different distribution $\mathcal P^+$ after it.
+For a chosen aspect of process behavior, let $\mathcal P(u)$ be its distribution at time $u$ on the log's time axis. A concept drift is a transition from one distribution $\mathcal P^-$ to a different distribution $\mathcal P^+$. Its episode is the closed interval $[b,d]$ from onset $b$ to end $d$, with $\mathcal P^-$ just before $b$ and $\mathcal P^+$ just after $d$.
 \begin{itemize}
-  \item \textbf{Sudden drift.} The distribution changes at time $b$. Its episode is the point interval $[b,b]$.
-  \item \textbf{Gradual drift.} The distribution changes over the episode $[b,d]$, where $b<d$.
+  \item \textbf{Sudden drift.} The distribution changes at time $b=d$, so the episode is $[b,b]$.
+  \item \textbf{Gradual drift.} The transition from $\mathcal P^-$ to $\mathcal P^+$ takes time, so $b<d$.
   \item \textbf{Recurring drift.} A drift is recurring if the new distribution $\mathcal P^+$ occurred in a period preceding the one with distribution $\mathcal P^-$ immediately before this episode.
 \end{itemize}
 \end{Definition}

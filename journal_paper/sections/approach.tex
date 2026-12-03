@@ -4,29 +4,29 @@ Kairo constructs a feature matrix for each perspective, scales and optionally re
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-The unit of observation depends on the perspective. Intra-case observations retain position within a case. Resource and inter-case observations summarize events in a calendar window. \Cref{def:feature-representation} identifies the observations and their feature vectors.
+An observation is the unit described by one feature row. Intra-case observations describe individual events in their case histories. Resource and inter-case observations describe calendar windows. \Cref{def:feature-representation} associates each observation with a time anchor for comparing periods of the log.
 
 \begin{Definition}[Observation sequences and feature maps]\label{def:feature-representation}
-Let $p\in\{\mathrm{intra},\mathrm{res},\mathrm{inter}\}$ denote the intra-case, resource, or inter-case perspective, respectively.
+Fix an event log $L$. Let $p\in\{\mathrm{intra},\mathrm{res},\mathrm{inter}\}$ denote the intra-case, resource, or inter-case perspective, respectively. Write $\sigma_p$ for the sequence of observations and $t_p(o)$ for the time anchor of observation $o$ on the log's time axis.
 \begin{itemize}
-  \item \textbf{Intra-case observations.} The observation sequence is $\sigma_{\mathrm{intra}}=\sigma(E)$. Each event $e$ has time anchor $t_{\mathrm{intra}}(e)=t(e)$.
-  \item \textbf{Resource and inter-case observations.} Choose a width $\delta_p>0$ and use the covering grid segment $\sigma_p=\mathcal W_{\delta_p}[\sigma(E)]$ from \Cref{def:calendar-grid}. Each interval $W$ indexes a feature window with time anchor $t_p(W)=b(W)$, even if its event set $E_W$ is empty.
-  \item \textbf{Feature map.} Let $O_p=\operatorname{set}(\sigma_p)$. The map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns each observation $o$ a vector of $d_p$ selected feature coordinates. The feature matrix has one row $x_p(o)$ per observation and one column per coordinate.
-  \item \textbf{Feature values.} The indicator $\mathbf{1}[B]$ is one if proposition $B$ holds and zero otherwise. In feature calculations, ratios with zero denominator, means of empty samples, and sample standard deviations based on fewer than two values are set to zero. Within-case gaps and event durations are expressed in minutes.
+  \item \textbf{Intra-case observations.} Use the full log sequence $\sigma_{\mathrm{intra}}=\sigma(E)$ from \Cref{def:ordered-log}. Each observation is an event $e$, with time anchor $t_{\mathrm{intra}}(e)=t(e)$.
+  \item \textbf{Resource and inter-case observations.} Choose a feature width $\delta_p>0$ as in \Cref{sec:calendar-windows} and set $\sigma_p=\mathcal W_{\delta_p}[L]$. Each interval $W$ in this covering grid segment indexes one feature window from \Cref{def:calendar-grid}, with event set $E_W$ and time anchor $t_p(W)=b(W)$.
+  \item \textbf{Feature map.} The observation set is $O_p=\operatorname{set}(\sigma_p)$. A feature group contains coordinates computed by the same rule, such as one count per resource. Select the groups for the log once, yielding $d_p$ coordinates used for every observation. The map $x_p\colon O_p\to\mathbb R^{d_p}$ gives the feature row $x_p(o)$ of each $o\in O_p$.
+  \item \textbf{Feature values.} The indicator $\mathbf{1}[B]$ is one if condition $B$ holds and zero otherwise. Use zero for a ratio with zero denominator, a mean without values, or a sample standard deviation from fewer than two values. Within-case gaps and event durations are expressed in minutes.
 \end{itemize}
 \end{Definition}
 
-The time anchor links each row to the sequence used for drift scoring in \Cref{sec:approach-signal}. The following definitions specify which events contribute to the feature coordinates.
+Each interval in the covering grid segment has a feature row, including intervals with no events. The time anchor places that row in the later comparisons in \Cref{sec:approach-signal}.
 
 \subsubsection{Intra-Case Perspective}
 
-\Cref{def:intra-features} describes the current activity, earlier activities, and how far the case has progressed. Each event is evaluated in the order of its own trace.
+\Cref{def:intra-features} describes the activity history through the current event and measures its position within the case.
 
 \begin{Definition}[Intra-case features]\label{def:intra-features}
-For event $e=e_{c_0,j}$ in the trace of case $c_0$, use the prefix $\pi(e)$ from \Cref{def:case-history}. For $a^\star\in A$, let $N_{a^\star}(e)=|\{v\in\operatorname{set}(\pi(e)):a(v)=a^\star\}|$ count its occurrences in the prefix.
+For event $e=e_{c_0,j}$, use the case prefix $\pi(e)$ from \Cref{def:case-history}. The count of activity $a^\star\in A$ in this prefix is $N_{a^\star}(e)=|\{v\in\operatorname{set}(\pi(e)):a(v)=a^\star\}|$.
 \begin{itemize}
   \item \textbf{Current activity.} The coordinate for $a^\star$ is $\mathbf{1}[a(e)=a^\star]$.
-  \item \textbf{Past activities.} For a selected integer lag limit $h\geq0$, use one indicator block for each integer lag $1\leq\ell\leq h$. The coordinate for $a^\star$ at lag $\ell$ is $\mathbf{1}[a(e_{c_0,j-\ell})=a^\star]$ if $j>\ell$, and zero otherwise.
+  \item \textbf{Past activities.} A lag of $\ell$ looks back $\ell$ positions in the trace. Choose a nonnegative integer maximum lag $h_{\mathrm{lag}}$ and use a group of indicators for each $\ell=1,\ldots,h_{\mathrm{lag}}$. The coordinate for $a^\star$ at lag $\ell$ is $\mathbf{1}[a(e_{c_0,j-\ell})=a^\star]$ if $j>\ell$, and zero otherwise.
   \item \textbf{Prefix presence.} The indicator for $a^\star$ is $\mathbf{1}[N_{a^\star}(e)>0]$.
   \item \textbf{Prefix frequency.} The share of $a^\star$ is $N_{a^\star}(e)/j$.
   \item \textbf{Directly-follows counts.} For each directly-follows pair $(a^\star,a')$ observed in the log, its count in the prefix is
@@ -34,40 +34,35 @@ For event $e=e_{c_0,j}$ in the trace of case $c_0$, use the prefix $\pi(e)$ from
     \bigl|\{v\in\operatorname{set}(\pi(e)):v^-\text{ exists},\
                  (a(v^-),a(v))=(a^\star,a')\}\bigr|.
   \]
-  \item \textbf{Case progress.} The normalized position is $j/m_{c_0}$.
+  \item \textbf{Case progress.} The retrospective coordinate is $j/m_{c_0}$, using the full trace length $m_{c_0}$ from \Cref{def:ordered-log}.
 \end{itemize}
 The selected groups of these coordinates form $x_{\mathrm{intra}}(e)$.
 \end{Definition}
-
-The prefix ends at the current event. The optional progress coordinate uses the complete recorded trace length, so it provides a retrospective measure of position.
 
 \subsubsection{Resource Perspective}
 
 \Cref{def:resource-features} summarizes resource activity in each feature window. Consecutive events of the same case can contribute a handover across feature-window boundaries.
 
 \begin{Definition}[Resource features]\label{def:resource-features}
-For a feature window indexed by $W\in O_{\mathrm{res}}$, let $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}$ and $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$ for resource $\rho\in R$. A handover occurs when consecutive events in the full case trace have different recorded resources. The receiving event determines the feature window, so the handovers in $W$ are represented by
+For $W\in O_{\mathrm{res}}$, let $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}$ be the events with recorded resources and $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$ its subset for $\rho\in R$. A handover occurs when consecutive events in the full case trace have different recorded resources. In $W$, handovers are indexed by their receiving events.
 \[
  H_W=\{e\in E_W^{\mathrm{res}}: e^-\text{ exists},\
                                   r(e^-)\notin\{\bot,r(e)\}\}.
 \]
-For $\rho,\nu\in R$, let $H_{W,\rho,\nu}=\{e\in H_W:r(e^-)=\rho,\ r(e)=\nu\}$ be the handovers from $\rho$ to $\nu$.
+For $\rho,\nu\in R$, use $H_{W,\rho,\nu}=\{e\in H_W:r(e^-)=\rho,\ r(e)=\nu\}$ for handovers from $\rho$ to $\nu$. Select resources from $R$ for the feature coordinates. The first four groups use one coordinate per selected resource $\rho$.
 \begin{itemize}
   \item \textbf{Events per resource.} The count for $\rho$ is $|E_{W,\rho}|$.
   \item \textbf{Cases per resource.} The distinct case count is $|\{c(e):e\in E_{W,\rho}\}|$.
-  \item \textbf{Mean event duration.} Average the available $\operatorname{dur}(e)$ over $e\in E_{W,\rho}$.
-  \item \textbf{Mean incoming handover gap.} Average $g(e)$ over $e\in H_W\cap E_{W,\rho}$.
-  \item \textbf{Activity-resource share.} For each activity-resource pair $(a^\star,\rho)$ observed in the log, the share of $a^\star$ events with a recorded resource that were performed by $\rho$ is
+  \item \textbf{Mean event duration.} When durations are supplied, average the available $\operatorname{dur}(e)$ over $e\in E_{W,\rho}$.
+  \item \textbf{Mean incoming handover gap.} Average the within-case gaps $g(e)$ from \Cref{def:case-history} over $e\in H_W\cap E_{W,\rho}$.
+  \item \textbf{Activity-resource share.} For each pair $(a^\star,\rho)\in A\times R$ observed in the full log with $\rho$ selected, the share of $a^\star$ events with a recorded resource that were performed by $\rho$ is
   \[
      \frac{|\{e\in E_{W,\rho}:a(e)=a^\star\}|}
           {|\{e\in E_W^{\mathrm{res}}:a(e)=a^\star\}|}.
   \]
-  \item \textbf{Handover share.} For each handover pair $(\rho,\nu)$ observed in the log, the share of handovers from $\rho$ to $\nu$ among those from $\rho$ is
-  \[
-     \frac{|H_{W,\rho,\nu}|}{\sum_{\kappa\in R}|H_{W,\rho,\kappa}|}.
-  \]
+  \item \textbf{Handover share.} For each handover pair $(\rho,\nu)$ observed in the full log with both resources selected, divide $|H_{W,\rho,\nu}|$ by $\sum_{\kappa\in R}|H_{W,\rho,\kappa}|$, the total number of handovers from $\rho$.
 \end{itemize}
-The selected feature groups and resources determine $x_{\mathrm{res}}(W)$. Each retained handover-share coordinate uses two selected resources. The denominators in both shares use all recorded resources.
+The selected groups form $x_{\mathrm{res}}(W)$. Both share denominators use all recorded resources in the relevant event or handover counts.
 \end{Definition}
 
 Activity-resource shares can reveal a reassignment even when the total number of events stays stable. The full denominators preserve that interpretation when the analyst selects a subset of resources.
@@ -77,13 +72,13 @@ Activity-resource shares can reveal a reassignment even when the total number of
 \Cref{def:inter-features} uses the full event sequence to summarize activity and timing across cases. The distinction between case arrivals and completions helps separate changes in incoming demand from changes in how quickly work finishes.
 
 \begin{Definition}[Inter-case features]\label{def:inter-features}
-For a feature window indexed by $W\in O_{\mathrm{inter}}$, use the event set $E_W$ from \Cref{def:calendar-grid}. A case is active in the window if it has an event in $E_W$, so the set of active cases is $C_W=\{c(e):e\in E_W\}$. The analyst designates selected case attributes as numerical or categorical.
+For an inter-case observation $W\in O_{\mathrm{inter}}$ from \Cref{def:feature-representation}, use its event set $E_W$. A case is active in the window if it has an event in $E_W$, so the set of active cases is $C_W=\{c(e):e\in E_W\}$. Select case attributes from \Cref{def:event-log} and designate each as numerical or categorical.
 \begin{itemize}
   \item \textbf{Active cases.} The count is $|C_W|$.
   \item \textbf{Arrivals and completions.} Use the case endpoints from \Cref{def:case-history}. The respective counts are $|\{c_0\in C:s_{c_0}\in W\}|$ and $|\{c_0\in C:f_{c_0}\in W\}|$.
   \item \textbf{Events per active case.} The ratio is $|E_W|/|C_W|$.
-  \item \textbf{Within-case gaps.} Take the mean and sample standard deviation of $(g(e):e\in E_W,\ e^-\text{ exists})$. A gap contributes to the window of its later event.
-  \item \textbf{Stalled cases.} Given a stall threshold $\eta_{\mathrm{stall}}>0$, the number of cases stalled at the interval end is
+  \item \textbf{Within-case gaps.} Take the mean and sample standard deviation of $(g(e):e\in E_W,\ e^-\text{ exists})$ using \Cref{def:case-history}. Each gap contributes to the window of its later event.
+  \item \textbf{Stalled cases.} Fix a stall threshold $\eta_{\mathrm{stall}}>0$. A case is stalled if $d(W)$ lies strictly between consecutive events and the time since the earlier event exceeds that threshold. Using the successor $e^+$ from \Cref{def:case-history}, the count is
   \[
      \bigl|\{c_0\in C:\exists\,e\in E_{c_0}\ \text{with}\ e^+\text{ defined and }
                  t(e)+\eta_{\mathrm{stall}}<d(W)<t(e^+)\}\bigr|.
@@ -91,7 +86,7 @@ For a feature window indexed by $W\in O_{\mathrm{inter}}$, use the event set $E_
   \item \textbf{Numerical attributes.} For each selected numerical case attribute $\alpha$, take the mean and sample standard deviation of the available values $(v_\alpha(e):e\in E_W,\ v_\alpha(e)\ne\bot)$.
   \item \textbf{Categorical attributes.} For each value $z$ recorded in the log for a selected categorical case attribute $\alpha$, its share is $|\{e\in E_W:v_\alpha(e)=z\}|/|E_W|$.
 \end{itemize}
-The selected groups form $x_{\mathrm{inter}}(W)$. Attribute summaries count each case once per event it contributes.
+The selected groups form $x_{\mathrm{inter}}(W)$. Attribute summaries use the values recorded on individual events, so each case contributes once per event in the window.
 \end{Definition}
 
 A stalled case may have no events in the current feature window. For categorical shares, the denominator includes events whose category is missing.
@@ -103,9 +98,9 @@ A stalled case may have no events in the current feature window. For categorical
 Feature columns can measure counts, proportions, or durations. A column with a large numerical range can dominate clustering distances. \Cref{def:cluster-representation} specifies how Kairo rescales columns and optionally projects observations to fewer dimensions. Case identifiers and timestamps remain attached to each row as metadata.
 
 \begin{Definition}[Scaling and projection]\label{def:cluster-representation}
-Use the feature map $x_p$ from \Cref{def:feature-representation} for a fixed perspective $p$.
+Fix a perspective $p$ and its feature rows $x_p(o)$ for $o\in O_p$ from \Cref{def:feature-representation}. The vector $z_p(o)$ used for clustering is obtained by scaling the feature columns and optionally projecting the scaled vectors.
 \begin{itemize}
-  \item \textbf{Column scaling.} Write $x_{pi}(o)$ for coordinate $i$ of $x_p(o)$. For each column selected for scaling, let the offset $\mu_{pi}$ and scale $\kappa_{pi}$ be the mean and sample standard deviation for standard score scaling, or the minimum and range for min-max scaling. The scaled coordinate for that column is
+  \item \textbf{Column scaling.} Write $x_{pi}(o)$ for coordinate $i$ of $x_p(o)$. For each column selected for scaling, compute its offset $\mu_{pi}$ and scale $\kappa_{pi}$ across all $o\in O_p$. Standard score scaling uses the mean and sample standard deviation. Min-max scaling uses the minimum and the maximum minus the minimum. The scaled coordinate for that column is
   \[
     \widetilde{x}_{pi}(o)=
     \begin{cases}
@@ -114,8 +109,8 @@ Use the feature map $x_p$ from \Cref{def:feature-representation} for a fixed per
     \end{cases}
   \]
   Coordinates excluded from scaling keep their original values. The scaled vector $\widetilde{x}_p(o)$ collects all resulting coordinates.
-  \item \textbf{Principal component projection.} Principal component analysis (PCA) keeps $\ell$ leading orthonormal eigenvectors of the covariance matrix of the scaled vectors. Let $U_\ell$ have these eigenvectors as columns in decreasing eigenvalue order, and let $\overline{x}_p$ be the mean of the scaled vectors. With projection, $z_p(o)=U_\ell^\top(\widetilde{x}_p(o)-\overline{x}_p)$. Without projection, $z_p(o)=\widetilde{x}_p(o)$.
-  \item \textbf{Projection diagnostics.} Let $\xi_1,\ldots,\xi_{d_p}$ be all covariance eigenvalues in the same order. For positive total variance, the fraction retained by the projection is $\sum_{i=1}^{\ell}\xi_i/\sum_{i=1}^{d_p}\xi_i$. Using the Euclidean norm $\|\cdot\|$, the mean squared reconstruction error for the projection is
+  \item \textbf{Principal component projection.} With at least two observations, principal component analysis (PCA) uses the sample covariance of the scaled vectors. Choose the number $\ell$ of components, with $1\leq\ell\leq\min(d_p,|O_p|)$. Let $U_\ell$ have the leading $\ell$ orthonormal covariance eigenvectors as columns in decreasing eigenvalue order. Let $\overline{x}_p$ be the mean of the scaled vectors. With projection, $z_p(o)=U_\ell^\top(\widetilde{x}_p(o)-\overline{x}_p)$. Without projection, $z_p(o)=\widetilde{x}_p(o)$.
+  \item \textbf{Projection diagnostics.} Let $\xi_1,\ldots,\xi_{d_p}$ be the eigenvalues of that covariance matrix in decreasing order. For positive total variance, the fraction retained is $\sum_{i=1}^{\ell}\xi_i/\sum_{i=1}^{d_p}\xi_i$. The projection reconstructs a scaled vector as $\overline{x}_p+U_\ell z_p(o)$. Its mean squared reconstruction error, using the Euclidean norm $\|\cdot\|$, is
   \[
      \frac{1}{|O_p|}\sum_{o\in O_p}
        \bigl\|\widetilde{x}_p(o)-\overline{x}_p-U_\ell z_p(o)\bigr\|^2.
@@ -127,29 +122,29 @@ The activity indicators can retain their original scale. PCA can compress relate
 
 \subsection{Learning States}\label{sec:approach-states}
 
-Clustering groups similar observations into recurring patterns. \Cref{def:state-model} specifies how labels describe the groups and how their order gives a trajectory.
+Clustering groups observations with similar vectors from \Cref{sec:approach-reduction}. Kairo fits one clustering model to the complete log for a given representation and set of clustering parameters. It uses the same fitted labels in every window so that their frequencies can be compared over time.
 
 \begin{Definition}[State model and trajectories]\label{def:state-model}
-Fix a perspective $p$ and the representations $z_p(o)$ from \Cref{def:cluster-representation}.
+For perspective $p$, use the observations and time anchors in \Cref{def:feature-representation} and the vectors $z_p(o)$ in \Cref{def:cluster-representation}.
 \begin{itemize}
-  \item \textbf{Labels and states.} A fitted model assigns a label $s_p(o)$ to each $o\in O_p$ using its representation $z_p(o)$. The observed label set is $S_p=\{s_p(o):o\in O_p\}$. The state for $s\in S_p$ consists of $\{o\in O_p:s_p(o)=s\}$.
-  \item \textbf{Trajectory.} The intra-case trajectory for case $c_0$ is its trace $\tau_{c_0}$ with each event labeled by $s_p$. For the resource and inter-case perspectives, the trajectory is $\sigma_p$ with each feature window labeled by $s_p$.
-  \item \textbf{State visit.} A visit is a maximal contiguous subsequence of the trajectory whose observations have the same label. It begins at the first observation's time anchor and ends at the next visit's start. The final visit ends at the timestamp of the last event for an intra-case trajectory or at the end of the final feature window otherwise.
+  \item \textbf{Labels and states.} The fitted clustering model assigns label $s_p(o)$ to observation $o\in O_p$ using $z_p(o)$. The observed label set is $S_p=\{s_p(o):o\in O_p\}$. For a label $s\in S_p$, its state is the set $\{o\in O_p:s_p(o)=s\}$.
+  \item \textbf{Trajectory.} A trajectory is a sequence of observations carrying their fitted labels. For the intra-case perspective, use the trace $\tau_{c_0}$ of case $c_0$ from \Cref{def:ordered-log}. For the resource and inter-case perspectives, use the feature windows in $\sigma_p$.
+  \item \textbf{State visit.} A visit is a maximal contiguous subsequence of a trajectory with a common label. It begins at the time anchor $t_p(o)$ of its first observation $o$ and lasts until the next visit starts. The final visit ends at $f_{c_0}$ from \Cref{def:case-history} for an intra-case trajectory or at $d(W)$ for the last feature window $W$ otherwise.
 \end{itemize}
 \end{Definition}
 
-For each combination of log, perspective, and clustering settings, Kairo fits one model to the complete log and reuses its labels across time windows. \Cref{def:clustering-rules} gives the assignment rules.
+\Cref{def:clustering-rules} specifies how each model obtains the labels used in \Cref{def:state-model}.
 
 \begin{Definition}[Clustering rules]\label{def:clustering-rules}
-Use the labels in \Cref{def:state-model} and write $z=z_p(o)$ for the vector of an observation $o\in O_p$.
+Fix the clustering vectors of \Cref{def:cluster-representation}. Each rule fits a model to these vectors and specifies the label $s_p(o)$ of \Cref{def:state-model}. Write $z=z_p(o)$ when considering one observation.
 \begin{itemize}
-  \item \textbf{Distances.} For vectors $z$ and $v$, the Euclidean distance is $d_{\mathrm E}(z,v)=\|z-v\|$. For nonzero vectors the cosine distance is $d_{\mathrm C}(z,v)=1-\langle z,v\rangle/(\|z\|\|v\|)$. Pairwise cosine comparisons involving a zero vector use distance one. The distance from an observation to itself is zero. Write $d_{\mathrm{cl}}$ for the distance used by the clustering rule.
-  \item \textbf{$k$-means.} Use Euclidean distance. The label $s_p(o)$ is the index of a nearest center among $\mu_1,\ldots,\mu_k$, where $1\leq k\leq|O_p|$. Fitting alternates assignment with moving each occupied center to the mean of its assigned vectors~\cite{lloyd1982quantization}. The objective is to minimize
+  \item \textbf{Distances.} The Euclidean distance between vectors $z$ and $v$ is $d_{\mathrm E}(z,v)=\|z-v\|$. For nonzero vectors, the cosine distance is $d_{\mathrm C}(z,v)=1-\langle z,v\rangle/(\|z\|\|v\|)$, with $\langle z,v\rangle$ the inner product. A cosine comparison between distinct entries involving a zero vector gives distance one. An observation has distance zero to itself. Write $d_{\mathrm{cl}}$ for the rule's choice of distance.
+  \item \textbf{$k$-means.} Choose an integer $1\leq k\leq|O_p|$ and fit $k$ centers $\mu_1,\ldots,\mu_k$ using Euclidean distance. The label $s_p(o)$ is the index of a nearest center to $z_p(o)$. To minimize the objective below, alternate assignment and moving each occupied center to the mean of its assigned vectors~\cite{lloyd1982quantization}.
   \[
       \sum_{o\in O_p}\|z_p(o)-\mu_{s_p(o)}\|^2 .
   \]
-  \item \textbf{Self-organizing map.} A self-organizing map (SOM) puts a prototype $\mu_g$ at each cell $g$ of a grid $G$. The label for $z$ is a winning cell $g^\ast$ that minimizes $d_{\mathrm{cl}}(z,\mu_g)$, using Euclidean or cosine distance. For winner selection with cosine distance, the implementation adds $10^{-8}$ to the cosine denominator. At each training step, $\mu_g$ moves by $\beta H(g,g^\ast)(z-\mu_g)$, where $\beta$ is the learning rate and $H$ weights cells by proximity to the winner~\cite{kohonen1982maps}.
-  \item \textbf{Density-based clustering.} Density-based spatial clustering of applications with noise (DBSCAN) uses Euclidean or cosine distance, a radius $\varepsilon>0$, and a positive integer minimum count $m$. Each distinct vector has a multiplicity equal to the number of observations with that vector. Its neighborhood includes itself and each distinct vector at distance at most $\varepsilon$. A vector is a core vector if the neighborhood's total multiplicity is at least $m$. Clusters are the connected components of the graph that links core vectors within the radius. A non-core vector within the radius of a core vector joins one such cluster. The remaining vectors share a noise label~\cite{ester1996density}. Each observation receives its vector's label.
+  \item \textbf{Self-organizing map.} A self-organizing map (SOM) stores a vector prototype $\mu_g$ for each cell $g$ of a rectangular grid $G$. For an input vector $z$, its winning cell $g^\ast$ minimizes $d_{\mathrm{cl}}(z,\mu_g)$ using Euclidean or cosine distance. For cosine winner selection, add $10^{-8}$ to the denominator. At each training step, the prototype moves by $\beta H(g,g^\ast)(z-\mu_g)$, where $\beta$ is the step's learning rate and $H(g,g^\ast)$ gives more weight to cells closer to the winner~\cite{kohonen1982maps}. After fitting, the label $s_p(o)$ is the winning cell for $z_p(o)$.
+  \item \textbf{Density-based clustering.} Density-based spatial clustering of applications with noise (DBSCAN) uses Euclidean or cosine distance. Choose a neighborhood radius $\varepsilon>0$ and a positive integer minimum count $m_{\min}$. A distinct vector's multiplicity is the number of observations with that vector. Its neighborhood includes itself and the other distinct vectors at distance at most $\varepsilon$. A core vector has total neighborhood multiplicity at least $m_{\min}$. The connected components of core vectors linked within the radius form clusters. Each non-core vector within the radius of a core vector joins one such cluster. The remaining vectors share a noise label~\cite{ester1996density}. Each observation takes its vector's cluster or noise label.
 \end{itemize}
 \end{Definition}
 
@@ -163,17 +158,17 @@ An analyst can interpret a state by examining the original feature values of its
 \Cref{def:cluster-diagnostics} gives the measures used to check how the model organizes observations.
 
 \begin{Definition}[State diagnostics]\label{def:cluster-diagnostics}
-Use the labels and distances from \Cref{def:state-model,def:clustering-rules}. For the silhouette and Calinski-Harabasz scores, let $B$ be the observations after removing DBSCAN noise, with optional sampling for the silhouette. Write $n=|B|$ and let $k$ be the number of states represented in $B$. Both scores require $2\leq k<n$.
+Use the labels and model parameters from \Cref{def:state-model,def:clustering-rules}. For each of the silhouette and Calinski-Harabasz scores, write $B$ for the observations evaluated by that score. Both exclude observations with the DBSCAN noise label, and the silhouette may use a sample of the retained observations. Let $S_B=\{s_p(o):o\in B\}$, $k_B=|S_B|$, and $n=|B|$. Both scores require $2\leq k_B<n$.
 \begin{itemize}
   \item \textbf{SOM quantization error.} Average $d_{\mathrm{cl}}(z_p(o),\mu_{s_p(o)})$ over $o\in O_p$.
-  \item \textbf{SOM occupancy entropy.} Let $f_g$ denote the share of observations assigned to cell $g$ of grid $G$. The normalized entropy is $-\sum_{g:f_g>0}f_g\log f_g/\log|G|$ if $|G|>1$, and zero for a single-cell grid.
-  \item \textbf{Silhouette.} For $o\in B$, let $a_o$ be its mean distance $d_{\mathrm{cl}}$ to the other observations of its state in $B$. For each other state represented in $B$, compute the mean distance from $o$ to that state's observations in $B$. Let $b_o$ be the smallest of those means. The score averages $(b_o-a_o)/\max(a_o,b_o)$ over $B$, using a contribution of zero for a singleton state or zero denominator~\cite{rousseeuw1987silhouettes}.
-  \item \textbf{Calinski-Harabasz score.} For each state $s$ represented in $B$, let $n_s$ be its count in $B$ and $\bar z_s$ the mean of its vectors in $B$. Let $\bar z$ be the overall mean on $B$. With positive within-state variation, the score is the ratio~\cite{calinski1974dendrite}
+  \item \textbf{SOM occupancy entropy.} Let $f_g$ be the fraction of $O_p$ assigned to cell $g$ of grid $G$. The normalized entropy is $-\sum_{g:f_g>0}f_g\log f_g/\log|G|$ if $|G|>1$, and zero for a single-cell grid.
+  \item \textbf{Silhouette.} For $o\in B$ with at least one other member of its state in $B$, write $a_o$ for its mean distance $d_{\mathrm{cl}}$ to those other members. Write $b_o$ for the smallest mean distance to the members of any other state in $B$. Average $(b_o-a_o)/\max(a_o,b_o)$ over $B$, with a contribution of zero when the state has one member or the denominator is zero~\cite{rousseeuw1987silhouettes}.
+  \item \textbf{Calinski-Harabasz score.} For $s\in S_B$, write $n_s$ for the number of evaluated observations with label $s$ and $\bar z_s$ for the mean of their vectors. Let $\bar z$ be the mean across $B$. The score divides between-state variation by within-state variation with the following normalizations~\cite{calinski1974dendrite}.
   \[
-     \frac{\sum_s n_s\|\bar z_s-\bar z\|^2/(k-1)}
-          {\sum_{o\in B}\|z_p(o)-\bar z_{s_p(o)}\|^2/(n-k)}.
+     \frac{\sum_{s\in S_B} n_s\|\bar z_s-\bar z\|^2/(k_B-1)}
+          {\sum_{o\in B}\|z_p(o)-\bar z_{s_p(o)}\|^2/(n-k_B)}.
   \]
-  Kairo reports a score of one when the within-state variation is zero.
+  Kairo reports a score of one when the denominator is zero.
 \end{itemize}
 \end{Definition}
 
@@ -181,13 +176,13 @@ These measures describe the fitted representation. \Cref{sec:assessment} evaluat
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-The detector estimates change from the \emph{state shares} in successive signal windows. \Cref{def:state-distributions} assigns observations to signal windows by their time anchors. Short signal windows improve time resolution but may contain too few observations to estimate the shares reliably. \autoref{fig:approach-signal-windows} illustrates how resource feature windows contribute labels to the signal.
+Kairo counts the fitted labels in a second grid of calendar windows called \emph{signal windows}. Choose a width that pools enough observations to estimate state shares at the time resolution of interest. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
 
 \begin{Definition}[Signal windows and state distributions]\label{def:state-distributions}
-For perspective $p$, use the observation sequence $\sigma_p$ and time-anchor map $t_p$ from \Cref{def:feature-representation}.
+For perspective $p$, use the observations $O_p$ and anchors $t_p(o)$ from \Cref{def:feature-representation} and their labels $s_p(o)$ from \Cref{def:state-model}.
 \begin{itemize}
-  \item \textbf{Signal windows.} Apply \Cref{def:calendar-grid} to $\sigma_p$ with time anchors $t_p$ and width $\Delta>0$. When the observations are feature windows, require $\Delta\geq\delta_p$. A signal window is populated if it contains at least one observation. Let $V_1,\ldots,V_m$ be the intervals of the populated signal windows in start-time order.
-  \item \textbf{Empirical state distribution.} For each $j$, let $O_{p,j}=\operatorname{set}((\sigma_p)_{V_j})$ and let $N_j=|O_{p,j}|$ count its observations. With the label set $S_p$ from \Cref{def:state-model}, the distribution $P_j$ has state shares
+  \item \textbf{Signal windows.} Use $\mathcal W_\Delta$ with the origin $b_\star$ from \Cref{def:calendar-grid} and a chosen width $\Delta>0$. For feature-window observations, require $\Delta\geq\delta_p$. An interval is populated if it contains at least one observation anchor. List these intervals as $V_1,\ldots,V_m$ in start-time order.
+  \item \textbf{Empirical state distribution.} In interval $V_j$, let $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}$ and $N_j=|O_{p,j}|$. The empirical distribution $P_j$ gives the fraction of these observations with each label in the observed label set $S_p$.
   \[
      P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
      \qquad s\in S_p.
@@ -195,27 +190,27 @@ For perspective $p$, use the observation sequence $\sigma_p$ and time-anchor map
 \end{itemize}
 \end{Definition}
 
-A feature window contributes one state label even when its event set is empty. When the reference in \Cref{def:drift-reference} is available, Kairo uses the comparison in \Cref{def:drift-score} to score the window.
+Each feature window contributes its state label at its start, even if it contains no events. With the common origin, a signal width that is a multiple of the feature width aligns the two grids, as used in \Cref{sec:assessment-config}.
 
 \begin{Definition}[Reference distribution]\label{def:drift-reference}
-For the populated signal window indexed by $V_j$ in \Cref{def:state-distributions}, the reference index set $I_j$ selects the state distributions to average.
+Use the distributions $P_1,\ldots,P_m$ of the populated windows in \Cref{def:state-distributions}. A reference is the distribution used for comparison with $P_j$. Choose a rule for its window indices $I_j$.
 \begin{itemize}
-  \item \textbf{Previous window.} Use $I_j=\{j-1\}$ if $j>1$, selecting the previous populated window.
-  \item \textbf{Recent windows.} For an integer lookback $h\geq1$, use $I_j=\{j-h,\ldots,j-1\}$ if $j>h$, selecting the preceding $h$ populated windows.
-  \item \textbf{Whole log.} Use all populated indices, $I_j=\{1,\ldots,m\}$, including the current index.
+  \item \textbf{Previous window.} When $j>1$, use $I_j=\{j-1\}$ for the preceding populated window.
+  \item \textbf{Recent windows.} Choose an integer lookback $h\geq1$, the number of preceding populated windows to average. When $j>h$, use $I_j=\{j-h,\ldots,j-1\}$.
+  \item \textbf{Whole log.} Use $I_j=\{1,\ldots,m\}$ for all populated windows, including $V_j$.
 \end{itemize}
-When the index set is available, the reference is the unweighted mean $Q_j=|I_j|^{-1}\sum_{i\in I_j}P_i$.
+Whenever $I_j$ exists, the reference is the equal-weight mean $Q_j=|I_j|^{-1}\sum_{i\in I_j}P_i$.
 \end{Definition}
 
 \begin{Definition}[Divergence and drift score]\label{def:drift-score}
-Let $P$ and $Q$ be distributions on the label set $S_p$ from \Cref{def:state-model}.
+Let $P$ and $Q$ be distributions on the same label set $S_p$ from \Cref{def:state-model}.
 \begin{itemize}
-  \item \textbf{Smoothed Kullback-Leibler divergence.} With smoothing constant $\epsilon=10^{-9}$, define
+  \item \textbf{Smoothed Kullback-Leibler divergence.} Use $\epsilon=10^{-9}$ to keep the natural logarithms finite, giving
   \[
     D_{\mathrm{KL}}(P,Q)=
       \sum_{s\in S_p}(P(s)+\epsilon)\log\frac{P(s)+\epsilon}{Q(s)+\epsilon}.
   \]
-  \item \textbf{Jensen-Shannon divergence, total variation, and Hellinger distance.} Write $M=(P+Q)/2$ for the midpoint and take square roots componentwise. The comparisons are
+  \item \textbf{Jensen-Shannon divergence, total variation, and Hellinger distance.} Use the midpoint distribution $M=(P+Q)/2$ in the Jensen-Shannon comparison~\cite{lin1991divergence}. For Hellinger, take square roots by state and use the Euclidean norm.
   \[
     \begin{aligned}
       D_{\mathrm{JS}}(P,Q)&=\bigl(D_{\mathrm{KL}}(P,M)+D_{\mathrm{KL}}(Q,M)\bigr)/2,\\
@@ -223,11 +218,11 @@ Let $P$ and $Q$ be distributions on the label set $S_p$ from \Cref{def:state-mod
       D_{\mathrm H}(P,Q)&=\|\sqrt P-\sqrt Q\|/\sqrt{2}.
     \end{aligned}
   \]
-  \item \textbf{Drift score.} Choose a comparison $D$ above. For a populated signal window with state distribution $P_j$ in \Cref{def:state-distributions} and an available reference $Q_j$ in \Cref{def:drift-reference}, the score at $b(V_j)$ is $\lambda_j=D(P_j,Q_j)$. The drift signal is the time series of these scores.
+  \item \textbf{Drift score.} Choose one comparison $D$ above. For each populated signal window with distribution $P_j$ in \Cref{def:state-distributions} and a reference $Q_j$ in \Cref{def:drift-reference}, set $\lambda_j=D(P_j,Q_j)$. The pairs $(b(V_j),\lambda_j)$ in start-time order form the drift signal.
 \end{itemize}
 \end{Definition}
 
-Smoothing keeps the logarithmic terms finite when a state is absent in a window. Jensen-Shannon compares the distributions through their common midpoint~\cite{lin1991divergence}.
+With a previous-window or recent-window reference, scoring begins after the required number of populated windows is available.
 
 \input{sections/signal-example}
 
