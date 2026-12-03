@@ -1,22 +1,50 @@
 \subsubsection{Running Example}\label{sec:approach-example}
 
-An internal IT service desk handles employee support requests. The Frontline team receives every request and can resolve it or send it to the Specialist team. The manager wants to use the event log to see what changes when the desk starts sending work to Specialist.
+An IT service desk records when it receives and resolves employee support requests. Frontline receives every request. At 11:15, the desk introduces a routing rule that sends one request per hour to Specialist for resolution. The manager wants to see whether the rule changes the steps in a request, who does the work, or how long requests take. \autoref{tab:example-event-log} gives the synthetic log of 24 events for 12 requests.
 
-\begin{itemize}
-  \item \textbf{Intra-case.} A new procedure might add a diagnosis step before resolution. That would change the activities recorded within a request.
-  \item \textbf{Resource.} A change in routing might send more requests to Specialist. That would change who resolves requests and how often the teams hand work over.
-  \item \textbf{Inter-case.} A rise in demand might increase the number of cases handled together. A queue might also increase the average time from receipt to resolution across the cases in an hour.
-\end{itemize}
+\begin{table}[!b]
+  \caption{Complete service-desk event log. Read down the left panel, then down the right. Each group of four rows contains the events in one hourly window.}
+  \label{tab:example-event-log}
+  \centering
+  \small
+  \resizebox{0.8\textwidth}{!}{%
+    \begin{tabular}{@{}lcll@{\hspace{1.75em}}lcll@{}}
+      \toprule
+      \multicolumn{4}{c}{\textbf{Before 11:15}} & \multicolumn{4}{c}{\textbf{From 11:15}} \\
+      \cmidrule(lr){1-4}\cmidrule(lr){5-8}
+      \textbf{Time} & \textbf{Case} & \textbf{Activity} & \textbf{Team} &
+        \textbf{Time} & \textbf{Case} & \textbf{Activity} & \textbf{Team} \\
+      \midrule
+      08:15 & 1 & Receive & Frontline & 11:29 & 7  & Receive & Frontline \\
+      08:21 & 2 & Receive & Frontline & 11:35 & 8  & Receive & Frontline \\
+      08:35 & 1 & Resolve & Frontline & 11:55 & 8  & Resolve & Frontline \\
+      08:41 & 2 & Resolve & Frontline & 12:09 & 7  & Resolve & Specialist \\
+      \addlinespace
+      09:29 & 3 & Receive & Frontline & 12:29 & 9  & Receive & Frontline \\
+      09:35 & 4 & Receive & Frontline & 12:35 & 10 & Receive & Frontline \\
+      09:49 & 3 & Resolve & Frontline & 12:55 & 10 & Resolve & Frontline \\
+      09:55 & 4 & Resolve & Frontline & 13:09 & 9  & Resolve & Specialist \\
+      \addlinespace
+      10:29 & 5 & Receive & Frontline & 13:29 & 11 & Receive & Frontline \\
+      10:35 & 6 & Receive & Frontline & 13:35 & 12 & Receive & Frontline \\
+      10:49 & 5 & Resolve & Frontline & 13:55 & 12 & Resolve & Frontline \\
+      10:55 & 6 & Resolve & Frontline & 14:09 & 11 & Resolve & Specialist \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{table}
 
-\paragraph{The service-desk log.}
-Each request has two recorded events, Receive and Resolve. The first event is at 08:15. The log-relative grid of \Cref{def:feature-windows} gives six consecutive one-hour windows $W_{\mathrm a},\ldots,W_{\mathrm f}$. Two requests arrive and finish in each hour, and they overlap for part of it. The two hours around the routing change contain cases 5 and 6 in $W_{\mathrm c}$, starting at 10:15, and cases 7 and 8 in $W_{\mathrm d}$, starting at 11:15.
+\paragraph{Reading the event log.}
+Each case number identifies a request, and the two rows with that number record its Receive and Resolve events. Follow case 7 down the right panel of \autoref{tab:example-event-log}. Frontline receives it at 11:29. Another request arrives and finishes before Specialist resolves case 7 at 12:09. The case numbers tell us which events belong together even when requests overlap.
 
-During the first three hours, Frontline receives and resolves both requests in each hour. Each request takes 20 minutes from Receive to Resolve. Starting at 11:15, Frontline still receives both requests and resolves one in 20 minutes. Specialist resolves the other, 40 minutes after its Receive event. Case 7 is the first request Specialist resolves.
+The first event at 08:15 sets the start of the one-hour grid in \Cref{def:feature-windows}. This gives six windows $W_{\mathrm a},\ldots,W_{\mathrm f}$, each with two requests that arrive and finish within the hour. The intra-case view produces 24 feature rows, one per event. The resource and inter-case views each produce six feature rows, one per window.
 
-\paragraph{Intra-case results.}
-The intra-case features describe a case's activity history through the current event (\Cref{def:intra-features}). \autoref{fig:example-intra-case} shows the same histories for cases 5 and 7. Both have only Receive at the first event and Receive followed by Resolve at the second.
+We compare the last hour before the rule change with the first hour under the new rule. The first of these windows, $W_{\mathrm c}$, starts at 10:15 and contains cases 5 and 6. The next, $W_{\mathrm d}$, starts at 11:15 and contains cases 7 and 8. The 12:09 resolution of case 7 still falls in $W_{\mathrm d}$, which ends at 12:15.
 
-\autoref{tab:example-intra-case} turns each history into a row. At Receive, the pair count is zero. At Resolve, the previous step is Receive and the pair count is one. Every request follows these steps, so every hour has the same mix of two Receive rows and two Resolve rows.
+\paragraph{Activities within each request.}
+The intra-case perspective looks at the activity history of a single request through the event being described (\Cref{def:intra-features}). \autoref{fig:example-intra-case} follows case 5 from the earlier hour and case 7 from the later hour. Shading marks the event whose features we compute. When Receive is shaded, the history contains only Receive. When Resolve is shaded, the history contains Receive followed by Resolve. Both cases have the same history at the corresponding event.
+
+\autoref{tab:example-intra-case} shows how three features describe these histories. At Receive, the current activity is Receive and there is no previous activity, so the first two indicators read Yes and No. The count of Receive-to-Resolve pairs is zero. At Resolve, Receive is the previous activity, the indicators read No and Yes, and the pair count is one. Every case follows these two steps, so each hour supplies two rows of each kind. An activity-only view gives the manager the same mix of histories before and after the change in routing.
 
 \begin{table*}[!htbp]
   \caption{Activity features for cases 5 and 7. Both cases give the same feature row at each event.}
@@ -41,10 +69,12 @@ The intra-case features describe a case's activity history through the current e
   \label{fig:example-intra-case}
 \end{figure*}
 
-\paragraph{Resource results.}
-Specialist's share of resolutions rises from 0\% to 50\%. In \autoref{fig:example-resource}, Frontline handles both events for cases 5, 6, and 8. The dashed arrow for case 7 links its Receive at Frontline to its Resolve at Specialist. The resource features count this as a handover in the hour beginning at 11:15 (\Cref{def:resource-features}).
+\paragraph{Team assignments and handovers.}
+The resource perspective describes who performs the events in each hour and how work passes between teams (\Cref{def:resource-features}). \autoref{fig:example-resource} puts each event in the lane for its team. The lines for cases 5, 6, and 8 stay in the Frontline lane from Receive to Resolve. The dashed arrow for case 7 goes from Frontline to Specialist. The two successive events for case 7 have different teams, so they contribute one handover. The features count it in $W_{\mathrm d}$ because that is when Specialist records its event.
 
-\autoref{tab:example-resource} counts three Frontline events and one Specialist event in that hour. Specialist performs one of the two Resolve events and receives Frontline's only handover, with 40 minutes between receipt and resolution. The handover rows use zero in the earlier hour, when Frontline handles both cases (\Cref{sec:implementation-library}).
+The event counts in \autoref{tab:example-resource} follow from those assignments. In $W_{\mathrm c}$, Frontline performs both Receives and both Resolves, for a total of four events. In $W_{\mathrm d}$, it performs the two Receives and resolves case 8, giving three events. Specialist performs the remaining event. Its share of resolutions rises from zero to one out of two, or 50\%.
+
+The handover share uses only handovers that start at Frontline. Specialist receives the only one in $W_{\mathrm d}$, so its share is 100\%. The mean handover gap is 40 minutes because it averages a single interval, from 11:29 to 12:09. That gap measures the time between the two recorded events. A timestamp for the transfer itself would tell the manager when the request changed teams. In $W_{\mathrm c}$ there are no handovers, so both handover measures follow the zero convention in \Cref{sec:implementation-library}.
 
 \begin{table*}[!htbp]
   \caption{Team assignments and handovers by window start. The handover entries are zero when the window contains no handovers.}
@@ -71,12 +101,14 @@ Specialist's share of resolutions rises from 0\% to 50\%. In \autoref{fig:exampl
   \label{fig:example-resource}
 \end{figure*}
 
-\paragraph{Inter-case results.}
-The mean time from Receive to Resolve rises from 20 to 30 minutes. Here the inter-case features summarize activity and timing across both requests in each hour (\Cref{def:inter-features}). \autoref{tab:example-inter-case} shows two arrivals, two completions, and two active cases in both windows. Each active case contributes two events.
+\paragraph{Workload and elapsed time.}
+The inter-case perspective summarizes workload and timing across all the requests in an hour (\Cref{def:inter-features}). \autoref{tab:example-inter-case} counts arrivals at each request's first event and completions at its last. It also counts the distinct cases with an event anywhere in the window. Those cases are 5 and 6 in $W_{\mathrm c}$ and 7 and 8 in $W_{\mathrm d}$. Each window has two arrivals, two completions, and two active cases. Four events across two active cases give two events per active case in both windows.
 
-\autoref{fig:example-inter-case} shows how the times in the last row of the table are calculated. Both requests in $W_{\mathrm c}$ take 20 minutes. In $W_{\mathrm d}$, case 7 takes 40 minutes and case 8 takes 20 minutes. The 20 extra minutes for case 7 raise the average for the two cases by 10 minutes.
+\autoref{fig:example-inter-case} explains the difference in the last row of \autoref{tab:example-inter-case}. The open circle on each line marks Receive, and the square marks Resolve. The time between the markers includes any waiting between those events. Both requests in $W_{\mathrm c}$ take 20 minutes, so the mean is 20 minutes. In $W_{\mathrm d}$, case 8 takes 20 minutes and case 7 takes 40. The mean of those two times is 30 minutes. The extra 20 minutes for case 7 raise the two-case average by 10 minutes.
 
-\begin{table*}[!htbp]
+Each request starts and finishes in the same window and contributes just one gap. That is why the mean gap within cases here also gives the mean time from receipt to resolution for the hour.
+
+\begin{table*}[!t]
   \caption{Case counts and elapsed time by window start. The mean time from Receive to Resolve rises by 10 minutes.}
   \label{tab:example-inter-case}
   \centering
@@ -94,13 +126,19 @@ The mean time from Receive to Resolve rises from 20 to 30 minutes. Here the inte
   \end{tabularx}
 \end{table*}
 
-\begin{figure*}[!htbp]
+\begin{figure*}[!t]
   \centering
   \input{figures/inter-case}
   \caption{Each line connects a Receive event (open circle) to its Resolve event (square). Case 7 takes 40 minutes, raising the mean for its window to 30 minutes.}
   \label{fig:example-inter-case}
 \end{figure*}
 
-The pattern repeats in the next two hours. The resource features show a sustained change in who resolves requests, and the inter-case features show a sustained change in elapsed time. The activity histories and hourly case counts stay the same. The example therefore gives evidence of resource and timing drift through two different sets of measurements.
+\paragraph{What the manager learns.}
+Cases 9 and 11 repeat the pattern of case 7 in the next two hours. Following those case numbers across the views ties the longer elapsed times to the requests that change teams. The desk shows drift in who resolves requests and how long they take while still completing two requests per hour through the same two activities.
 
-\autoref{fig:approach-clustering} uses variations of the two assignment patterns to illustrate how clustering groups feature rows into states. The same service-desk log continues in \Cref{sec:approach-signal}. \autoref{fig:approach-signal-windows} and \autoref{fig:approach-state-distributions} show how the hourly state labels are counted and turned into shares. \autoref{fig:approach-reference-distributions} and \autoref{fig:approach-drift-scores} show how those shares become drift scores.
+\paragraph{From hourly features to a drift score.}
+\autoref{fig:approach-overview} shows how feature rows become state labels and how those labels are used to measure changes over time. In \Cref{sec:approach-states}, \autoref{fig:approach-clustering} uses points based on the two routing patterns to illustrate how different clustering methods assign state labels to resource rows. The calculation in \Cref{sec:approach-signal} assumes that one resource state describes the first three hours and another describes the last three.
+
+\autoref{fig:approach-signal-windows} groups the hourly labels into pairs. \autoref{fig:approach-state-distributions} shows each state's share in each pair. The first pair contains only hours under the old rule, and the last pair contains only hours under the new rule. The middle pair spans the change at 11:15, so each state accounts for half of its labels.
+
+\autoref{fig:approach-reference-distributions} shows three choices for the state shares used as a comparison. \autoref{fig:approach-drift-scores} scores each two-hour window against those choices. The hourly resource features let the manager narrow the change to the hour beginning at 11:15. The events in \autoref{tab:example-event-log} then show which request changed teams in that hour.
