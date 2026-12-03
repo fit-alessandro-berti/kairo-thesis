@@ -1,15 +1,35 @@
 \section{Preliminaries}\label{sec:preliminaries}
 
+\subsection{Mathematical Notation}\label{sec:mathematical-notation}
+
+Write $\mathbb R$ for the real numbers, $\mathbb Z$ for the integers, $\mathbb N=\{1,2,\ldots\}$ for the positive integers, and $\mathbb N_0=\{0,1,2,\ldots\}$. The subsets $\mathbb R_{\geq0}$ and $\mathbb R_{>0}$ contain the nonnegative and positive reals, respectively. For $x\in\mathbb R$, $\lfloor x\rfloor$ is the greatest integer at most $x$. Let $\Sigma$ be the set of finite character strings used to represent identifiers and categorical values. The symbol $\bot$ denotes a missing field value and lies outside these domains.
+
+A set is an unordered collection of distinct elements. Write $x\in X$ for membership and $U\subseteq X$ when every element of $U$ belongs to $X$. The set $\{x\in X:B(x)\}$ contains the elements satisfying condition $B(x)$. Write $2^X$ for the set of all subsets of $X$, $\varnothing$ for the empty set, and $|U|\in\mathbb N_0$ for the size of a finite set $U$. The product $X\times Y$ contains all pairs $(x,y)$ with $x\in X$ and $y\in Y$.
+
+For $m\in\mathbb N_0$, the set $X^m$ contains the sequences of length $m$ with entries in $X$. Write $X^*$ for all finite sequences in $X$, including the empty sequence. A sequence $u=(u_1,\ldots,u_m)$ preserves order and repetitions. Its set of entries is $\operatorname{set}(u)=\{u_1,\ldots,u_m\}$. For $1\leq i\leq j\leq m$, the position window $u[i:j]=(u_i,\ldots,u_j)$ includes both positions $i$ and $j$.
+
+For $a,b\in\mathbb R$ with $a\leq b$, the open interval $(a,b)$, closed interval $[a,b]$, and half-open intervals $[a,b)$ and $(a,b]$ are
+\[
+  \begin{aligned}
+    (a,b) &= \{u\in\mathbb R:a<u<b\},  & [a,b] &= \{u\in\mathbb R:a\leq u\leq b\},\\
+    [a,b) &= \{u\in\mathbb R:a\leq u<b\}, & (a,b] &= \{u\in\mathbb R:a<u\leq b\}.
+  \end{aligned}
+\]
+Window intervals take values in $\mathcal I=\{[a,b):a,b\in\mathbb R,\ a<b\}$.
+
+A map $f\colon X\to Y$ assigns a value $f(x)\in Y$ to each $x\in X$. The indicator $\mathbf{1}[B]\in\{0,1\}$ equals one when condition $B$ holds and zero otherwise. For real vectors, $\langle x,y\rangle$ is their inner product and $\|x\|=\sqrt{\langle x,x\rangle}$ is the Euclidean norm. The notation $\mathbb R^{m\times n}$ denotes real matrices with $m$ rows and $n$ columns, and $M^\top$ denotes the transpose of $M$. Write $\mathcal D(X)$ for the set of probability distributions on a value domain $X$. For finite $X$, each $P\in\mathcal D(X)$ is a map $P\colon X\to[0,1]$ with $\sum_{x\in X}P(x)=1$.
+
 \subsection{Events and Case Histories}
 
 A case is an instance of a process, such as a request handled by a service team. \Cref{def:event-log} specifies the information recorded for its events.
 
 \begin{Definition}[Case-centric event log]\label{def:event-log}
-A case-centric event log $L$ has a finite, nonempty set $E$ of event identities. The following maps give values for each $e\in E$.
+A case-centric event log $L$ consists of a finite, nonempty set $E\subseteq\Sigma$ of event identities and the following maps, using the domains of \Cref{sec:mathematical-notation}.
 \begin{itemize}
-  \item \textbf{Case and activity.} The maps $c$ and $a$ give the case $c(e)$ and activity $a(e)$ of each event $e\in E$. The observed case and activity sets are $C=\{c(e):e\in E\}$ and $A=\{a(e):e\in E\}$.
-  \item \textbf{Time and input position.} The timestamp $t(e)$ is a point on a common time axis, on which a difference between two timestamps is an elapsed duration. The input position $i(e)$ numbers the records from $1$ to $|E|$ in input order, with one position per event.
-  \item \textbf{Optional fields.} Each optional field takes value $\bot$ when missing. The resource is $r(e)$, with observed resource set $R=\{r(e):e\in E,\ r(e)\ne\bot\}$. The event duration $\operatorname{dur}(e)$ is recorded directly or computed as completion time minus start time if those times are available. For a recorded attribute $\alpha$, $v_\alpha(e)$ is its value on the event. A case attribute describes the case and can be recorded on each of its events.
+  \item \textbf{Case and activity.} The maps $c,a\colon E\to\Sigma$ give the case and activity of each event. The observed sets are $C=\{c(e):e\in E\}$ and $A=\{a(e):e\in E\}$.
+  \item \textbf{Time and input position.} The map $t\colon E\to\mathbb R$ gives timestamps on a common time axis in a fixed unit, so differences represent elapsed durations. The map $i\colon E\to\{1,\ldots,|E|\}$ assigns distinct positions in input order.
+  \item \textbf{Resource and duration.} Use $r\colon E\to\Sigma\cup\{\bot\}$ for resources. The observed resource set is $R=\{r(e):e\in E,\ r(e)\ne\bot\}$. The map $\operatorname{dur}\colon E\to\mathbb R_{\geq0}\cup\{\bot\}$ gives the recorded duration or the elapsed time from a known start to a known completion.
+  \item \textbf{Attributes.} For each recorded attribute $\alpha\in\Sigma$, let $v_\alpha\colon E\to D_\alpha\cup\{\bot\}$, with $D_\alpha=\mathbb R$ for a numerical attribute and $D_\alpha=\Sigma$ for a categorical one. A case attribute describes the case and can be recorded on each of its events.
 \end{itemize}
 \end{Definition}
 
@@ -18,9 +38,8 @@ Distinct events may carry the same case, activity, timestamp, and optional value
 \begin{Definition}[Ordered event sequences]\label{def:ordered-log}
 Fix a log as in \Cref{def:event-log}.
 \begin{itemize}
-  \item \textbf{Event order.} For any $U\subseteq E$, $\sigma(U)$ lists the events of $U$ in lexicographic order by $(t(e),i(e))$. The full log sequence is $\sigma(E)$.
-  \item \textbf{Case trace.} For a case $c_0\in C$, let $E_{c_0}=\{e\in E:c(e)=c_0\}$. Its trace is $\tau_{c_0}=\sigma(E_{c_0})=(e_{c_0,1},\ldots,e_{c_0,m_{c_0}})$, where $m_{c_0}=|E_{c_0}|$.
-  \item \textbf{Position window.} For a sequence $\sigma=(u_1,\ldots,u_m)$, let $\operatorname{set}(\sigma)$ be the set of its entries. For $1\leq i\leq j\leq m$, the position window $\sigma[i:j]=(u_i,\ldots,u_j)$ retains the entries from position $i$ through position $j$.
+  \item \textbf{Event order.} The map $\sigma\colon 2^E\to E^*$ sends each $U\subseteq E$ to the sequence of its events in lexicographic order by $(t(e),i(e))$. The full log sequence is $\sigma(E)\in E^{|E|}$.
+  \item \textbf{Case trace.} For $c_0\in C$, set $E_{c_0}=\{e\in E:c(e)=c_0\}$. Its trace is $\tau_{c_0}=\sigma(E_{c_0})=(e_{c_0,1},\ldots,e_{c_0,m_{c_0}})\in E^{m_{c_0}}$, with length $m_{c_0}=|E_{c_0}|\in\mathbb N$.
 \end{itemize}
 \end{Definition}
 
@@ -29,9 +48,9 @@ Interleaved cases may have events at the same time. The event order resolves tim
 \begin{Definition}[Case history and control flow]\label{def:case-history}
 For a case $c_0\in C$ with trace $\tau_{c_0}$ from \Cref{def:ordered-log}, consider the event $e=e_{c_0,j}$.
 \begin{itemize}
-  \item \textbf{Prefix and neighbors.} The prefix through $e$ is $\pi(e)=\tau_{c_0}[1:j]$. Its predecessor is $e^-=e_{c_0,j-1}$ when $j>1$, and its successor is $e^+=e_{c_0,j+1}$ when $j<m_{c_0}$.
-  \item \textbf{Case endpoints and within-case gap.} The recorded arrival and completion of $c_0$ are at $s_{c_0}=t(e_{c_0,1})$ and $f_{c_0}=t(e_{c_0,m_{c_0}})$, respectively. When $e^-$ exists, the within-case gap is $g(e)=t(e)-t(e^-)$.
-  \item \textbf{Trace variant and directly-follows relation.} The trace variant of $c_0$ is the activity sequence $(a(e_{c_0,i}))_{i=1}^{m_{c_0}}$. Each event with a predecessor contributes one occurrence of the directly-follows pair $(a(e^-),a(e))$. The directly-follows relation contains the pairs observed across all case traces. A directly-follows graph (DFG) has vertex set $A$ and an edge from the first to the second activity of each pair, optionally weighted by its count.
+  \item \textbf{Prefix and neighbors.} The prefix through $e$ is $\pi(e)=\tau_{c_0}[1:j]\in E^j$. Its predecessor is $e^-=e_{c_0,j-1}\in E$ when $j>1$. Its successor is $e^+=e_{c_0,j+1}\in E$ when $j<m_{c_0}$.
+  \item \textbf{Case endpoints and within-case gap.} The recorded arrival and completion times are $s_{c_0}=t(e_{c_0,1})\in\mathbb R$ and $f_{c_0}=t(e_{c_0,m_{c_0}})\in\mathbb R$. Whenever $e^-$ exists, the within-case gap is $g(e)=t(e)-t(e^-)\in\mathbb R_{\geq0}$.
+  \item \textbf{Trace variant and directly-follows relation.} The trace variant is $(a(e_{c_0,i}))_{i=1}^{m_{c_0}}\in A^{m_{c_0}}$. Each event with a predecessor contributes one pair $(a(e^-),a(e))$. The directly-follows relation $F\subseteq A\times A$ contains the pairs from all case traces. A directly-follows graph (DFG) has vertices $A$ and directed edges $F$, optionally weighted by their occurrence counts.
 \end{itemize}
 \end{Definition}
 
@@ -42,16 +61,19 @@ The interpretation of the within-case gap in \Cref{def:case-history} depends on 
 Calendar windows group events over equal durations. A log-relative grid measures elapsed time from the first event. A calendar-aligned grid uses reporting periods, such as the hours beginning on the hour. Choose a width suited to the time scale of interest and check how many events or distinct cases contribute to each summary. Increasing the width pools more observations at a coarser time resolution. \Cref{sec:assessment-config} gives the benchmark's width selection rule.
 
 \begin{Definition}[Calendar windows of an event log]\label{def:calendar-grid}
-Fix an event log $L$ with event set $E$ and timestamps $t(e)$ as in \Cref{def:event-log}. Write $t_{\min}=\min_{e\in E}t(e)$ and $t_{\max}=\max_{e\in E}t(e)$ for the first and last timestamps in $\sigma(E)$ from \Cref{def:ordered-log}.
+For the event log $L$ of \Cref{def:event-log}, let $t_{\min}=\min_{e\in E}t(e)$, $t_{\max}=\max_{e\in E}t(e)$, and choose a width $\delta\in\mathbb R_{>0}$.
 \begin{itemize}
-  \item \textbf{Grid.} Choose a fixed elapsed width $\delta>0$. The log-relative grid starts at the earliest event time $t_{\min}$ and has consecutive half-open intervals
+  \item \textbf{First boundary.} Use $t_0=t_{\min}$ for a log-relative grid. For calendar alignment, use fixed half-open reporting periods of width $\delta$ and take $t_0$ as the start of the period containing $t_{\min}$. Thus $t_0\leq t_{\min}<t_0+\delta$.
+  \item \textbf{Covering grid segment.} The last window index $j_{\max}$, the intervals, and their sequence are
   \[
-     W_j(\delta)=[t_{\min}+j\delta,\ t_{\min}+(j+1)\delta),
-     \qquad j\in\{0,1,2,\ldots\}.
+    \begin{aligned}
+      j_{\max} &= \left\lfloor\frac{t_{\max}-t_0}{\delta}\right\rfloor \in\mathbb N_0,\\
+      W_j(\delta) &= [t_0+j\delta,\ t_0+(j+1)\delta)\in\mathcal I,
+           \qquad j=0,\ldots,j_{\max},\\
+      \mathcal W_\delta[L] &= (W_0(\delta),\ldots,W_{j_{\max}}(\delta))\in\mathcal I^{j_{\max}+1}.
+    \end{aligned}
   \]
-  For calendar alignment, use a fixed schedule of consecutive half-open reporting periods of width $\delta$. Start the construction at the beginning of the period containing $t_{\min}$. Write $b(W)$ and $d(W)$ for the start and end of interval $W$.
-  \item \textbf{Window contents.} An interval $W$ indexes a window with event set $E_W=\{e\in E:t(e)\in W\}$ and ordered event sequence $\sigma(E_W)$.
-  \item \textbf{Covering grid segment.} The sequence $\mathcal W_\delta[L]$ lists all intervals from the first through the one containing $t_{\max}$, in order. Intervals with $E_W=\varnothing$ are included.
+  \item \textbf{Window contents.} For $W=[u,v)\in\mathcal I$, set $b(W)=u$, $d(W)=v$, and $E_W=\{e\in E:t(e)\in W\}\subseteq E$. The ordered contents are $\sigma(E_W)\in E^{|E_W|}$, using \Cref{def:ordered-log}. The grid segment retains windows with $E_W=\varnothing$.
 \end{itemize}
 \end{Definition}
 
@@ -66,18 +88,18 @@ Consider a log with two events of one case at 09:15 and 11:15 on the same day. T
 An event log can describe how cases proceed, who performs the work, or how much time passes between events. Comparing behavior across periods requires a common measurement and a rule for placing each observation in time.
 
 \begin{Definition}[Process behavior]\label{def:process-behavior}
-A measurement rule for an event log $L$ specifies what to observe, what value to measure, and when to count it. Apply the same rule across periods.
+A measurement rule for an event log $L$ fixes an observation set $O$, a value domain $X$, and a value and time anchor for each observation. Apply the same rule across periods.
 \begin{itemize}
-  \item \textbf{Observation and value.} Select observations of one kind, such as events, case traces, or calendar windows, and measure the same property on each. For resource assignment at a given activity, select its events with recorded resources and measure $r(e)$ for each selected event $e$ as in \Cref{def:event-log}.
-  \item \textbf{Time anchor.} Assign each observation a timestamp that determines when its value is counted. Examples are $t(e)$ for event $e$, $f_{c_0}$ for the trace of case $c_0$ from \Cref{def:case-history}, and $b(W)$ for calendar window $W$ from \Cref{def:calendar-grid}.
-  \item \textbf{Distribution.} For an observation selected by the rule and anchored at time $u$, let $\mathcal P(u)$ be the underlying probability distribution of its measured value. This time-indexed distribution describes the process behavior under study. The log provides observed values and anchors for estimating behavior over periods.
+  \item \textbf{Observation and value.} Select units of one kind for $O$, such as events, case traces, or calendar windows. The map $v\colon O\to X$ gives their measured values. To study resource assignment at one activity, select its events with recorded resources and use $v(e)=r(e)\in\Sigma$ from \Cref{def:event-log}.
+  \item \textbf{Time anchor.} The map $T\colon O\to\mathbb R$ places each observation on the time axis. Examples are $T(e)=t(e)$ for an event, $T(\tau_{c_0})=f_{c_0}$ for the trace of case $c_0$ from \Cref{def:case-history}, and $T(W)=b(W)$ for a calendar window from \Cref{def:calendar-grid}.
+  \item \textbf{Distribution.} For a selected observation anchored at $u\in\mathbb R$, let $\mathcal P(u)\in\mathcal D(X)$ be the underlying distribution of its value. This time-indexed distribution describes process behavior under the chosen rule. The log provides observed values and anchors for estimating behavior over periods.
 \end{itemize}
 \end{Definition}
 
 \Cref{def:drift} describes when the distribution of a fixed measurement changes and gives the form of the episode bounds used in \Cref{sec:assessment-logs}.
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
-For a fixed measurement rule, use the time-indexed distribution $\mathcal P(u)$ from \Cref{def:process-behavior}. A concept drift is a transition from a distribution $\mathcal P^-$ to a different distribution $\mathcal P^+$. Its episode is the closed interval $[b,d]$ with onset $b$ and end $d$. The distributions just before $b$ and just after $d$ are $\mathcal P^-$ and $\mathcal P^+$, respectively.
+Fix the measurement rule and value domain $X$ of \Cref{def:process-behavior}. A concept drift is a transition of $\mathcal P(u)$ between distinct distributions $\mathcal P^-,\mathcal P^+\in\mathcal D(X)$. Its episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$. The distributions just before onset $b$ and just after end $d$ are $\mathcal P^-$ and $\mathcal P^+$, respectively.
 \begin{itemize}
   \item \textbf{Sudden drift.} The distribution changes at time $b=d$, so the episode is $[b,b]$.
   \item \textbf{Gradual drift.} The transition from $\mathcal P^-$ to $\mathcal P^+$ takes time, so $b<d$.

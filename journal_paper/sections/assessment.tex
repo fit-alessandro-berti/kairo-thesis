@@ -100,15 +100,15 @@ The reported runs used event completion times and the library's calendar-aligned
 The previous-window profile used the base signal width and Jensen-Shannon divergence against the previous populated window, with the 90th percentile of eligible scores. The recent-window profile doubled the base signal width and used total variation against the mean of the preceding three populated windows, with the 95th percentile of eligible scores. Both profiles required the signal interval to lie within the completion-time span and its observation count to reach at least 25\% of the median. \Cref{def:assessment-alarms} specifies how these settings yield alarms.
 
 \begin{Definition}[Retrospective alarm rule]\label{def:assessment-alarms}
-For one log and profile, use the populated signal windows $V_1,\ldots,V_m$ and their counts $N_j$ from \Cref{def:state-distributions}, and the scores $\lambda_j$ from \Cref{def:drift-score}. The endpoints $t_{\min}$ and $t_{\max}$ from \Cref{def:calendar-grid} are event completion times in the benchmark. Let $\widetilde N$ be the median of the counts over all populated signal windows. The profile supplies a minimum support fraction $\rho\in[0,1]$ and a score quantile level $q\in[0,1]$.
+For one log and profile, use the populated signal windows $V_j$ and counts $N_j$ from \Cref{def:state-distributions} and scores $\lambda_j$ from \Cref{def:drift-score}. The endpoints $t_{\min}$ and $t_{\max}$ of \Cref{def:calendar-grid} are completion times in the benchmark. Let $\widetilde N\in\mathbb R_{>0}$ be the median of the counts over populated signal windows. The profile gives a support fraction $\rho\in[0,1]$ and quantile level $q\in[0,1]$.
 \begin{itemize}
   \item \textbf{Eligibility.} An eligible window has a finite score, lies within the completion span, and meets the minimum observation count $\rho\widetilde N$. Its index belongs to
   \[
     J=\{j\in\{1,\ldots,m\}:\lambda_j\text{ is finite},\ V_j\subseteq[t_{\min},t_{\max}),\
                    N_j\geq\rho\widetilde N\}.
   \]
-  \item \textbf{Threshold.} For nonempty $J$, sort the eligible scores, retaining repeats. Take the score at zero-based rank $q(|J|-1)$, interpolating linearly between adjacent scores for a fractional rank. The threshold $\theta$ is the larger of this quantile and the floor $10^{-12}$, so a qualifying score is positive. A window qualifies when $j\in J$ and $\lambda_j\geq\theta$.
-  \item \textbf{Alarm.} Consecutive qualifying windows belong to the same run when their boundaries touch, with $d(V_j)=b(V_{j+1})$. Each maximal run yields one alarm with estimated change time $\hat t=b(V_j)$ for its first window $V_j$. The benchmark records $t_{\max}$ as the confirmation time because the fit and threshold use the complete log. An empty $J$ yields no alarms.
+  \item \textbf{Threshold.} For nonempty $J$, sort the eligible scores as a sequence, retaining repeats. Take the score at zero-based rank $q(|J|-1)$, interpolating linearly for a fractional rank. The threshold $\theta\in\mathbb R_{>0}$ is the larger of this quantile and $10^{-12}$. A window qualifies when $j\in J$ and $\lambda_j\geq\theta$.
+  \item \textbf{Alarm.} Consecutive qualifying windows belong to the same run when $d(V_j)=b(V_{j+1})$. A maximal run beginning at $V_j$ yields an alarm with estimated change time $\hat t=b(V_j)$. Its pair of times is $(\hat t,t_{\max})\in\mathbb R^2$, with confirmation at $t_{\max}$ because the fit and threshold use the full log. An empty $J$ yields no alarms.
 \end{itemize}
 \end{Definition}
 
@@ -123,15 +123,15 @@ Before scoring the Bose detector, we corrected two implementation issues. The de
 Detector comparisons depend on how detections are scored~\cite{adams2023experimental}. For matching, the observation span runs from the earliest recorded event start or completion to the last completion. We used the same calendar-time margin for every profile on a given log, equal to 2.5\% of that span. We repeated scoring with margins of 1\% and 5\%. \Cref{def:assessment-matching} uses this margin to pair alarms with annotated episodes.
 
 \begin{Definition}[Temporal matching]\label{def:assessment-matching}
-For one log and detector profile, use each alarm's estimated change time $\hat t$, as in \Cref{def:assessment-alarms} for Kairo. Match these times to the annotated episodes from \Cref{def:drift}.
+For one log and detector profile, let $\mathcal A$ be its set of alarms and $\mathcal B$ the set of annotated episodes. An alarm has an estimated change time $\hat t\in\mathbb R$, as in \Cref{def:assessment-alarms} for Kairo.
 \begin{itemize}
-  \item \textbf{Episodes.} Group annotations with identical bounds into one episode. For each distinct episode $i$, write $[b_i,d_i]$ for its onset and end bounds as in \Cref{def:drift}.
-  \item \textbf{Distance and admissibility.} Let $\gamma\geq0$ be the time margin for this log. The distance from $\hat t$ to the closed interval of episode $i$ is
+  \item \textbf{Episodes.} Group annotations with identical bounds into one episode in $\mathcal B$. Episode $i$ has interval $[b_i,d_i]\subseteq\mathbb R$ as in \Cref{def:drift}.
+  \item \textbf{Distance and admissibility.} Let $\gamma\in\mathbb R_{\geq0}$ be the time margin for this log. The distance from $\hat t$ to episode $i$ is
   \[
-     \operatorname{dist}(\hat t,[b_i,d_i])=\max\{b_i-\hat t,\ 0,\ \hat t-d_i\}.
+     \operatorname{dist}(\hat t,[b_i,d_i])=\max\{b_i-\hat t,\ 0,\ \hat t-d_i\}\in\mathbb R_{\geq0}.
   \]
   A pair is admissible if this distance is at most $\gamma$.
-  \item \textbf{Matching.} A matching is a set of admissible pairs in which each alarm and each episode appears at most once. Choose a matching with the most pairs, breaking ties by the smallest total distance.
+  \item \textbf{Matching.} A matching is a set $M\subseteq\mathcal A\times\mathcal B$ of admissible pairs in which each alarm and each episode appears at most once. Choose a matching with the most pairs, breaking ties by the smallest total distance.
 \end{itemize}
 \end{Definition}
 
@@ -140,8 +140,8 @@ For one log and detector profile, use each alarm's estimated change time $\hat t
 \begin{Definition}[Detection counts and pooled scores]\label{def:assessment-scores}
 Fix a detector profile and one matching-margin fraction. Apply \Cref{def:assessment-matching} separately to each evaluated log using its corresponding time margin.
 \begin{itemize}
-  \item \textbf{Counts.} Each matched pair contributes a true positive, each unmatched alarm a false positive, and each unmatched episode a false negative. Let $\mathrm{TP}$, $\mathrm{FP}$, and $\mathrm{FN}$ be the respective counts summed over the evaluated logs.
-  \item \textbf{Micro-averaged scores.} The pooled precision, recall, and F1 score are
+  \item \textbf{Counts.} Each matched pair contributes a true positive, each unmatched alarm a false positive, and each unmatched episode a false negative. The corresponding pooled counts are $(\mathrm{TP},\mathrm{FP},\mathrm{FN})\in\mathbb N_0^3$, summed over the evaluated logs.
+  \item \textbf{Micro-averaged scores.} When defined, the pooled precision, recall, and F1 score take values in $[0,1]$.
   \[
   \begin{aligned}
     \text{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},
