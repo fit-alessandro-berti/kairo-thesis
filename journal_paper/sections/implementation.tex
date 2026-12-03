@@ -7,6 +7,8 @@ Kairo provides a Python library and a browser-based dashboard that uses the libr
 
 The library exposes separate operations for preparing a log, building and transforming feature matrices, learning states, and comparing their distributions. Intermediate tables retain timestamps and, where applicable, case identifiers. This lets an analyst link a state back to the observation it describes. The metadata is kept separate from the numerical inputs to scaling, projection, and clustering. Analysts can provide their own numerical features or compatible state assignments and reuse the remaining stages. This makes it possible, for example, to compare the effect of adding a workload measure while keeping the choice of clustering method and drift settings fixed.
 
+The built-in feature and signal windows use calendar alignment as in \Cref{sec:calendar-windows}. The library obtains their starts by applying fixed-duration timestamp flooring in pandas to event timestamps for feature windows and to observation anchors for signal windows.
+
 \autoref{tab:implementation-inputs} describes the choices before clustering. They determine which changes can be seen and how much information the state model has to summarize. In the resource perspective, selecting a subset of resources limits the output columns while preserving the full set of observed resources in the denominators of the retained shares. In the inter-case perspective, selecting the type of each case attribute determines whether the feature describes numerical values or the mix of categories. Kairo keeps these matrices in memory, so selecting feature groups or resources also helps control matrix width when a log contains many activities or resources.
 
 \begin{table*}[!t]

@@ -4,7 +4,7 @@ Kairo constructs a feature matrix for each perspective, scales and optionally re
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-An observation is the unit described by one feature row. Intra-case observations describe individual events in their case histories. Resource and inter-case observations describe calendar windows. \Cref{def:feature-representation} associates each observation with a time anchor for comparing periods of the log.
+Kairo uses the observation and time-anchor choices of \Cref{def:process-behavior}. Its intra-case perspective describes individual events in their case histories. Its resource and inter-case perspectives describe calendar windows. Each observation yields one row of features.
 
 \begin{Definition}[Observation sequences and feature maps]\label{def:feature-representation}
 Fix an event log $L$. Let $p\in\{\mathrm{intra},\mathrm{res},\mathrm{inter}\}$ denote the intra-case, resource, or inter-case perspective, respectively. Write $\sigma_p$ for the sequence of observations and $t_p(o)$ for the time anchor of observation $o$ on the log's time axis.
@@ -44,7 +44,7 @@ The selected groups of these coordinates form $x_{\mathrm{intra}}(e)$.
 \Cref{def:resource-features} summarizes resource activity in each feature window. Consecutive events of the same case can contribute a handover across feature-window boundaries.
 
 \begin{Definition}[Resource features]\label{def:resource-features}
-For $W\in O_{\mathrm{res}}$, let $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}$ be the events with recorded resources and $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$ its subset for $\rho\in R$. A handover occurs when consecutive events in the full case trace have different recorded resources. In $W$, handovers are indexed by their receiving events.
+For $W\in O_{\mathrm{res}}$, let $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}$ be the events with recorded resources and $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$ its subset for $\rho\in R$. A handover occurs when an event $e$ and its predecessor $e^-$ from \Cref{def:case-history} have different recorded resources. Count each handover in the receiving event's window.
 \[
  H_W=\{e\in E_W^{\mathrm{res}}: e^-\text{ exists},\
                                   r(e^-)\notin\{\bot,r(e)\}\}.
@@ -176,13 +176,13 @@ These measures describe the fitted representation. \Cref{sec:assessment} evaluat
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-Kairo counts the fitted labels in a second grid of calendar windows called \emph{signal windows}. Choose a width that pools enough observations to estimate state shares at the time resolution of interest. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
+After fitting, the label assigned to each observation serves as its measured value in \Cref{def:process-behavior}. Kairo counts these labels in a second grid of calendar windows called \emph{signal windows}. Choose a width that pools enough observations to estimate state shares at the time resolution of interest. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
 
 \begin{Definition}[Signal windows and state distributions]\label{def:state-distributions}
 For perspective $p$, use the observations $O_p$ and anchors $t_p(o)$ from \Cref{def:feature-representation} and their labels $s_p(o)$ from \Cref{def:state-model}.
 \begin{itemize}
-  \item \textbf{Signal windows.} Use $\mathcal W_\Delta$ with the origin $b_\star$ from \Cref{def:calendar-grid} and a chosen width $\Delta>0$. For feature-window observations, require $\Delta\geq\delta_p$. An interval is populated if it contains at least one observation anchor. List these intervals as $V_1,\ldots,V_m$ in start-time order.
-  \item \textbf{Empirical state distribution.} In interval $V_j$, let $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}$ and $N_j=|O_{p,j}|$. The empirical distribution $P_j$ gives the fraction of these observations with each label in the observed label set $S_p$.
+  \item \textbf{Signal windows.} Choose a width $\Delta>0$. For feature-window observations, use the same alignment convention and require $\Delta\geq\delta_p$. Build consecutive half-open intervals as in \Cref{def:calendar-grid}. Start at the earliest anchor for a log-relative grid or at the start of its reporting period for a calendar-aligned grid. Continue through the interval containing the latest anchor. The populated intervals contain at least one anchor and are listed as $V_1,\ldots,V_m$ in start-time order.
+  \item \textbf{Empirical state distribution.} In interval $V_j$, let $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}$ and $N_j=|O_{p,j}|>0$. The empirical distribution $P_j$ gives the fraction of these observations with each label in the observed label set $S_p$.
   \[
      P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
      \qquad s\in S_p.
@@ -190,7 +190,7 @@ For perspective $p$, use the observations $O_p$ and anchors $t_p(o)$ from \Cref{
 \end{itemize}
 \end{Definition}
 
-Each feature window contributes its state label at its start, even if it contains no events. With the common origin, a signal width that is a multiple of the feature width aligns the two grids, as used in \Cref{sec:assessment-config}.
+Each feature window contributes its state label at its start, even if it contains no events. In a log-relative analysis both grids start at the first event, so a signal width that is an integer multiple of the feature width places signal boundaries on feature boundaries. \Cref{sec:assessment-config} uses this nesting with calendar-aligned windows.
 
 \begin{Definition}[Reference distribution]\label{def:drift-reference}
 Use the distributions $P_1,\ldots,P_m$ of the populated windows in \Cref{def:state-distributions}. A reference is the distribution used for comparison with $P_j$. Choose a rule for its window indices $I_j$.
@@ -226,4 +226,4 @@ With a previous-window or recent-window reference, scoring begins after the requ
 
 \input{sections/signal-example}
 
-A high score indicates an interval to inspect. It can reflect a change in process behavior or ordinary variation, particularly when a window has low support or covers only part of the monitored period. Different perspectives can respond to the same change. \Cref{sec:assessment-config} defines the benchmark's alarm rule for turning these scores into estimated change times.
+A high score indicates an interval to inspect for the kind of drift defined in \Cref{sec:concept-drift}. Ordinary variation can also raise the score, particularly when a window has few observations or covers only part of the monitored period. Different perspectives can respond to the same change. \Cref{sec:assessment-config} defines the benchmark's alarm rule for turning these scores into estimated change times.

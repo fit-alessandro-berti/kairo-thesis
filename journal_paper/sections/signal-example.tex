@@ -1,6 +1,6 @@
 \begin{Example}[From state labels to a drift score]
 \label{ex:drift-score}
-Consider the resource perspective of the service-desk log in \Cref{ex:service-desk}. Suppose the fitted model assigns $W_{\mathrm a},W_{\mathrm b},W_{\mathrm c}$ to state $\mathsf R$, in which Frontline resolves both cases. It assigns $W_{\mathrm d},W_{\mathrm e},W_{\mathrm f}$ to state $\mathsf S$, in which Specialist resolves the focal case. Use a two-hour signal width on the UTC grid. The first feature window starts at 08:00 UTC, which is also a signal-window boundary. The grouping rule in \Cref{def:state-distributions} yields
+Consider the resource perspective of the service-desk log in \Cref{ex:service-desk}. Suppose the fitted model assigns $W_{\mathrm a},W_{\mathrm b},W_{\mathrm c}$ to state $\mathsf R$, in which Frontline resolves both cases. It assigns $W_{\mathrm d},W_{\mathrm e},W_{\mathrm f}$ to state $\mathsf S$, in which Specialist resolves the focal case. Use two-hour log-relative signal windows starting at the earliest feature-window anchor of 08:15. The grouping rule in \Cref{def:state-distributions} yields
 \[
   V_{\mathrm A}=W_{\mathrm a}\cup W_{\mathrm b},\qquad
   V_{\mathrm B}=W_{\mathrm c}\cup W_{\mathrm d},\qquad
