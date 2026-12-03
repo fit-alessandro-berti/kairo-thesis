@@ -1,14 +1,14 @@
 \begin{tikzpicture}[kairo/base, x=1cm, y=1cm]
-  \foreach \fromX/\barTitle/\barSource/\ink in {
-    0/{Current window}/{$P_{\mathrm C}$}/KairoInk,
-    3.52/{Previous window}/{$P_{\mathrm B}$}/KairoMuted,
-    6.88/{Recent mean}/{$\operatorname{mean}(P_{\mathrm A},P_{\mathrm B})$}/KairoTeal,
-    10.24/{Whole-log mean}/{Equals $P_{\mathrm B}$ here}/KairoMuted%
+  \foreach \fromX/\barTitle/\share/\ink in {
+    0/{Current window}/100/KairoInk,
+    3.52/{Previous window}/50/KairoMuted,
+    6.88/{Recent mean}/25/KairoTeal,
+    10.24/{Whole-log mean}/50/KairoMuted%
   } {
     \node[inner sep=0pt, text=\ink, font=\footnotesize\bfseries]
       at ({\fromX+1.435},1.32) {\barTitle};
     \node[anchor=north, inner sep=0pt, text=KairoMuted]
-      at ({\fromX+1.435},0.53) {\barSource};
+      at ({\fromX+1.435},0.53) {\share\% $\mathsf S$};
   }
   \draw[KairoLine, line width=0.5pt] (3.19,0.22) -- (3.19,1.45);
 

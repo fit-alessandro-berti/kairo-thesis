@@ -1,94 +1,106 @@
 \subsubsection{Running Example}\label{sec:approach-example}
 
-The following examples apply \Cref{def:intra-features,def:resource-features,def:inter-features} to the same service-desk log.
+An internal IT service desk handles employee support requests. The Frontline team receives every request and can resolve it or send it to the Specialist team. The manager wants to use the event log to see what changes when the desk starts sending work to Specialist.
 
-\begin{Example}[Service-desk event log]\label{ex:service-desk}
-The first logged event at a service desk occurs at 08:15. Use six consecutive one-hour log-relative feature windows $W_{\mathrm a},\ldots,W_{\mathrm f}$ from that time. In each window $W_{\mathrm x}$, a focal case $\mathrm x$ and its companion case overlap in time. Each has a Receive event followed by a Resolve event, and both events fall within that window. The Frontline team receives every case and resolves every companion case after a gap of $g$. It also resolves the focal cases $\mathrm a$, $\mathrm b$, and $\mathrm c$ after the same gap. The Specialist team resolves the focal cases $\mathrm d$, $\mathrm e$, and $\mathrm f$ after a longer gap $G>g$.
-\end{Example}
+\begin{itemize}
+  \item \textbf{Intra-case.} A new procedure might add a diagnosis step before resolution. That would change the activities recorded within a request.
+  \item \textbf{Resource.} A change in routing might send more requests to Specialist. That would change who resolves requests and how often the teams hand work over.
+  \item \textbf{Inter-case.} A rise in demand might increase the number of cases handled together. A queue might also increase the average time from receipt to resolution across the cases in an hour.
+\end{itemize}
 
-\begin{Example}[Intra-case features for a case prefix]\label{ex:intra-case}
-Compare the Receive and Resolve prefixes of cases $\mathrm c$ and $\mathrm d$. At Receive, the current-activity indicator for Receive is on and the prefix contains no directly-follows pair. At Resolve, Receive is the immediately preceding activity and the prefix contains the Receive-to-Resolve pair once. \autoref{tab:example-intra-case} shows the same feature values at the corresponding positions of both cases. \autoref{fig:example-intra-case} illustrates the prefixes used to build the rows.
-\end{Example}
+\paragraph{The service-desk log.}
+Each request has two recorded events, Receive and Resolve. The first event is at 08:15. The log-relative grid of \Cref{def:feature-windows} gives six consecutive one-hour windows $W_{\mathrm a},\ldots,W_{\mathrm f}$. Two requests arrive and finish in each hour, and they overlap for part of it. The two hours around the routing change contain cases 5 and 6 in $W_{\mathrm c}$, starting at 10:15, and cases 7 and 8 in $W_{\mathrm d}$, starting at 11:15.
 
-\begin{table*}[!t]
-  \caption{Selected intra-case features for the Receive and Resolve events of cases $\mathrm c$ and $\mathrm d$. On and off denote true and false for an indicator.}
+During the first three hours, Frontline receives and resolves both requests in each hour. Each request takes 20 minutes from Receive to Resolve. Starting at 11:15, Frontline still receives both requests and resolves one in 20 minutes. Specialist resolves the other, 40 minutes after its Receive event. Case 7 is the first request Specialist resolves.
+
+\paragraph{Intra-case results.}
+The intra-case features describe a case's activity history through the current event (\Cref{def:intra-features}). \autoref{fig:example-intra-case} shows the same histories for cases 5 and 7. Both have only Receive at the first event and Receive followed by Resolve at the second.
+
+\autoref{tab:example-intra-case} turns each history into a row. At Receive, the pair count is zero. At Resolve, the previous step is Receive and the pair count is one. Every request follows these steps, so every hour has the same mix of two Receive rows and two Resolve rows.
+
+\begin{table*}[!htbp]
+  \caption{Activity features for cases 5 and 7. Both cases give the same feature row at each event.}
   \label{tab:example-intra-case}
   \centering
   \small
-  \begin{tabularx}{\linewidth}{@{}ll*{3}{>{\centering\arraybackslash}X}@{}}
+  \begin{tabularx}{\linewidth}{@{}l*{3}{>{\centering\arraybackslash}X}@{}}
     \toprule
-    \textbf{Case} & \textbf{Current event} & \textbf{Receive now} &
-      \textbf{Receive immediately before} & \textbf{Receive-to-Resolve count} \\
+    \textbf{Current event} & \textbf{Receive now} &
+      \textbf{Previous event is Receive} & \textbf{Receive-to-Resolve count} \\
     \midrule
-    $\mathrm c$ & Receive & On & Off & Zero \\
-    $\mathrm c$ & Resolve & Off & On & One \\
-    $\mathrm d$ & Receive & On & Off & Zero \\
-    $\mathrm d$ & Resolve & Off & On & One \\
+    Receive & Yes & No & 0 \\
+    Resolve & No & Yes & 1 \\
     \bottomrule
   \end{tabularx}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[!htbp]
   \centering
   \input{figures/intra-case}
-  \caption{Cases $\mathrm c$ and $\mathrm d$ have matching activity prefixes at each event. The shaded activity is the current event in each prefix.}
+  \caption{Cases 5 and 7 have the same activity history at Receive and at Resolve. Shading marks the current event.}
   \label{fig:example-intra-case}
 \end{figure*}
 
-\begin{Example}[Resource features for a handover]\label{ex:resource}
-Between $W_{\mathrm c}$ and $W_{\mathrm d}$, responsibility for resolving the focal case moves from Frontline to Specialist. Frontline still resolves the companion case, so Specialist handles half of the Resolve events in $W_{\mathrm d}$. The only handover in that window goes from Frontline to Specialist, with a gap of $G$. \autoref{tab:example-resource} shows how the assignment and handover features change. \autoref{fig:example-resource} shows who performs each focal event.
-\end{Example}
+\paragraph{Resource results.}
+Specialist's share of resolutions rises from 0\% to 50\%. In \autoref{fig:example-resource}, Frontline handles both events for cases 5, 6, and 8. The dashed arrow for case 7 links its Receive at Frontline to its Resolve at Specialist. The resource features count this as a handover in the hour beginning at 11:15 (\Cref{def:resource-features}).
 
-\begin{table*}[!t]
-  \caption{Selected resource features in consecutive feature windows. The handover share and mean incoming gap are zero in $W_{\mathrm c}$, which contains no handover.}
+\autoref{tab:example-resource} counts three Frontline events and one Specialist event in that hour. Specialist performs one of the two Resolve events and receives Frontline's only handover, with 40 minutes between receipt and resolution. The handover rows use zero in the earlier hour, when Frontline handles both cases (\Cref{sec:implementation-library}).
+
+\begin{table*}[!htbp]
+  \caption{Team assignments and handovers by window start. The handover entries are zero when the window contains no handovers.}
   \label{tab:example-resource}
   \centering
   \small
-  \begin{tabularx}{\linewidth}{@{}X*{2}{>{\centering\arraybackslash}p{0.17\linewidth}}@{}}
+  \begin{tabularx}{\linewidth}{@{}X*{2}{>{\centering\arraybackslash}p{0.20\linewidth}}@{}}
     \toprule
-    \textbf{Feature} & $\boldsymbol{W_{\mathrm c}}$ & $\boldsymbol{W_{\mathrm d}}$ \\
+    \textbf{Measure} & \textbf{10:15 ($W_{\mathrm c}$)} & \textbf{11:15 ($W_{\mathrm d}$)} \\
     \midrule
-    Events by Frontline & Four & Three \\
-    Events by Specialist & Zero & One \\
-    Share of Resolve performed by Specialist & Zero & Half \\
-    Share of Frontline's handovers received by Specialist & Zero & Full \\
-    Mean incoming handover gap for Specialist & Zero & $G$ \\
+    Events by Frontline & 4 & 3 \\
+    Events by Specialist & 0 & 1 \\
+    Share of resolutions by Specialist & 0\% & 50\% \\
+    Share of Frontline's handovers received by Specialist & 0\% & 100\% \\
+    Mean gap for handovers to Specialist (minutes) & 0 & 40 \\
     \bottomrule
   \end{tabularx}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[!htbp]
   \centering
   \input{figures/resource}
-  \caption{The focal case passes from Frontline to Specialist in $W_{\mathrm d}$. The handover is assigned to the window containing the Specialist event.}
+  \caption{Frontline receives case 7 and Specialist resolves it. The dashed arrow marks a handover in the hour beginning at 11:15.}
   \label{fig:example-resource}
 \end{figure*}
 
-\begin{Example}[Inter-case features for a longer gap]\label{ex:inter-case}
-Both $W_{\mathrm c}$ and $W_{\mathrm d}$ have the same numbers of arrivals, completions, and active cases. Each Resolve event contributes its gap from Receive to the mean for its window. The gaps are both $g$ in $W_{\mathrm c}$. In $W_{\mathrm d}$, the focal case contributes $G$ and the companion still contributes $g$, so the mean rises. \autoref{tab:example-inter-case} shows this change in timing alongside the matching counts. \autoref{fig:example-inter-case} shows which gaps enter each window's mean.
-\end{Example}
+\paragraph{Inter-case results.}
+The mean time from Receive to Resolve rises from 20 to 30 minutes. Here the inter-case features summarize activity and timing across both requests in each hour (\Cref{def:inter-features}). \autoref{tab:example-inter-case} shows two arrivals, two completions, and two active cases in both windows. Each active case contributes two events.
 
-\begin{table*}[!t]
-  \caption{Selected inter-case features in consecutive feature windows. The later window has the same counts and a longer mean gap.}
+\autoref{fig:example-inter-case} shows how the times in the last row of the table are calculated. Both requests in $W_{\mathrm c}$ take 20 minutes. In $W_{\mathrm d}$, case 7 takes 40 minutes and case 8 takes 20 minutes. The 20 extra minutes for case 7 raise the average for the two cases by 10 minutes.
+
+\begin{table*}[!htbp]
+  \caption{Case counts and elapsed time by window start. The mean time from Receive to Resolve rises by 10 minutes.}
   \label{tab:example-inter-case}
   \centering
   \small
-  \begin{tabularx}{\linewidth}{@{}X*{2}{>{\centering\arraybackslash}p{0.17\linewidth}}@{}}
+  \begin{tabularx}{\linewidth}{@{}X*{2}{>{\centering\arraybackslash}p{0.20\linewidth}}@{}}
     \toprule
-    \textbf{Feature} & $\boldsymbol{W_{\mathrm c}}$ & $\boldsymbol{W_{\mathrm d}}$ \\
+    \textbf{Measure} & \textbf{10:15 ($W_{\mathrm c}$)} & \textbf{11:15 ($W_{\mathrm d}$)} \\
     \midrule
-    Case arrivals & Two & Two \\
-    Case completions & Two & Two \\
-    Active cases & Two & Two \\
-    Events per active case & Two & Two \\
-    Mean within-case gap & $g$ & $\operatorname{mean}(g,G)$ \\
+    Case arrivals & 2 & 2 \\
+    Case completions & 2 & 2 \\
+    Active cases & 2 & 2 \\
+    Events per active case & 2 & 2 \\
+    Mean time from Receive to Resolve (minutes) & 20 & 30 \\
     \bottomrule
   \end{tabularx}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[!htbp]
   \centering
   \input{figures/inter-case}
-  \caption{The focal case's longer gap raises the window mean in $W_{\mathrm d}$. Open circles mark arrivals and filled squares mark completions.}
+  \caption{Each line connects a Receive event (open circle) to its Resolve event (square). Case 7 takes 40 minutes, raising the mean for its window to 30 minutes.}
   \label{fig:example-inter-case}
 \end{figure*}
+
+The pattern repeats in the next two hours. The resource features show a sustained change in who resolves requests, and the inter-case features show a sustained change in elapsed time. The activity histories and hourly case counts stay the same. The example therefore gives evidence of resource and timing drift through two different sets of measurements.
+
+\autoref{fig:approach-clustering} uses variations of the two assignment patterns to illustrate how clustering groups feature rows into states. The same service-desk log continues in \Cref{sec:approach-signal}. \autoref{fig:approach-signal-windows} and \autoref{fig:approach-state-distributions} show how the hourly state labels are counted and turned into shares. \autoref{fig:approach-reference-distributions} and \autoref{fig:approach-drift-scores} show how those shares become drift scores.

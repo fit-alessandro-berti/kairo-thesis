@@ -7,7 +7,7 @@
 ]
   \node[anchor=east, inner sep=0pt, text=KairoMuted] at (0.08,2.32)
     {Score};
-  \foreach \level/\tickLabel in {0.38/$0$,1.10/$\alpha$,1.46/$\tfrac32\alpha$} {
+  \foreach \level/\tickLabel in {0.38/0,1.10/0.50,1.46/0.75} {
     \node[anchor=east, inner sep=0pt, text=KairoMuted] at (0.08,\level) {\tickLabel};
   }
 
@@ -22,11 +22,11 @@
     \foreach \level in {1.10,1.46}
       \draw[grid line] (\fromX,\level) -- ++(4.04,0);
     \draw[KairoMuted, line width=0.5pt] (\fromX,0.38) -- ++(4.04,0);
-    \foreach \offset/\windowName in {0.60/A,2.02/B,3.44/C} {
+    \foreach \offset/\windowstart in {0.60/08:15,2.02/10:15,3.44/12:15} {
       \draw[KairoMuted, line width=0.45pt]
         ({\fromX+\offset},0.38) -- ++(0,-0.06);
       \node[anchor=north, text=KairoMuted, inner sep=0pt]
-        at ({\fromX+\offset},0.25) {$b(V_{\mathrm{\windowName}})$};
+        at ({\fromX+\offset},0.25) {\windowstart};
     }
   }
 

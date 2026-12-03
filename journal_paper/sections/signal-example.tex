@@ -1,50 +1,38 @@
-\begin{Example}[From state labels to a drift score]
-\label{ex:drift-score}
-Consider the resource perspective of the service-desk log in \Cref{ex:service-desk}. Suppose the fitted model assigns $W_{\mathrm a},W_{\mathrm b},W_{\mathrm c}$ to state $\mathsf R$, in which Frontline resolves both cases. It assigns $W_{\mathrm d},W_{\mathrm e},W_{\mathrm f}$ to state $\mathsf S$, in which Specialist resolves the focal case. Use two-hour log-relative signal windows starting at the earliest feature-window anchor of 08:15. The grouping rule in \Cref{def:state-distributions} yields
-\[
-  V_{\mathrm A}=W_{\mathrm a}\cup W_{\mathrm b},\qquad
-  V_{\mathrm B}=W_{\mathrm c}\cup W_{\mathrm d},\qquad
-  V_{\mathrm C}=W_{\mathrm e}\cup W_{\mathrm f},
-\]
-as depicted in \autoref{fig:approach-signal-windows}.
+\paragraph{Drift scores for the service desk.}
+The calculation for the log in \Cref{sec:approach-example} assumes that the fitted resource model assigns two states. The first three hours have label $\mathsf R$ because Frontline resolves both cases. The last three have label $\mathsf S$ because Specialist resolves one case in each hour.
 
-The state distributions $P_{\mathrm A}$, $P_{\mathrm B}$, and $P_{\mathrm C}$ count feature-window labels within the respective signal windows and divide by the number of labels. All labels in $V_{\mathrm A}$ are $\mathsf R$, the labels in $V_{\mathrm B}$ are evenly split, and all labels in $V_{\mathrm C}$ are $\mathsf S$ (\autoref{fig:approach-state-distributions}). The middle window mixes the earlier and later patterns because it spans the change.
+\autoref{fig:approach-signal-windows} shows the two-hour signal windows $V_{\mathrm A}$, $V_{\mathrm B}$, and $V_{\mathrm C}$, which start at 08:15, 10:15, and 12:15. Each counts two hourly labels at their start times (\Cref{def:state-distributions}). \autoref{fig:approach-state-distributions} shows the resulting shares. State $\mathsf S$ accounts for 0\% of labels at 08:15, 50\% at 10:15, and 100\% at 12:15.
 
-To score $V_{\mathrm C}$, the previous-window reference is $Q_{\mathrm C}^{\mathrm{prev}}=P_{\mathrm B}$. The recent-window reference that uses both earlier signal windows is $Q_{\mathrm C}^{\mathrm{recent}}=\operatorname{mean}(P_{\mathrm A},P_{\mathrm B})$. Its share of $\mathsf S$ is smaller than in $P_{\mathrm B}$ because $V_{\mathrm A}$ contains only $\mathsf R$. The whole-log reference also includes $P_{\mathrm C}$. Its mean is $P_{\mathrm B}$ here because the exclusive $\mathsf R$ and $\mathsf S$ distributions balance each other (\autoref{fig:approach-reference-distributions}).
+With two states, the total-variation score is the absolute difference between the current and reference shares of $\mathsf S$ (\Cref{def:drift-score}). \autoref{fig:approach-reference-distributions} compares the references for the 12:15 window, which has a share of 100\%. The previous window has 50\% in state $\mathsf S$. The recent mean averages the two earlier shares, giving 25\%. The whole-log mean averages all three shares, giving 50\%.
 
-For these states, total variation reduces to the absolute difference in the share of $\mathsf S$. Write $\alpha=P_{\mathrm B}(\mathsf S)$ for the middle window's share of this state. This gives equal previous-window scores at $b(V_{\mathrm B})$ and $b(V_{\mathrm C})$.
-\[
-  D_{\mathrm{TV}}(P_{\mathrm B},P_{\mathrm A})
-  =D_{\mathrm{TV}}(P_{\mathrm C},P_{\mathrm B})
-  =\alpha.
-\]
-The recent-window reference gives $V_{\mathrm C}$ a higher score because its reference contains less $\mathsf S$. The whole-log mean gives $V_{\mathrm B}$ a zero score and the same positive score to both outer windows. \autoref{fig:approach-drift-scores} places each value at the start of the window it describes. Local scores are undefined until the required earlier signal windows are available.
-\end{Example}
+\autoref{fig:approach-drift-scores} places each score at the start of its signal window. The previous-window reference gives 0.50 at 10:15 and 12:15 because the share increases by 50 percentage points at each step. The recent mean gives 0.75 at 12:15, the first window with two earlier windows to average. The whole-log mean gives 0.50, 0, and 0.50, since the middle window matches that mean. Missing points mark windows with too little history for the chosen reference.
+
+The routing change starts at 11:15, within the two-hour window that starts at 10:15. The score for that window uses a label from each hour. \autoref{tab:example-resource} lets the manager trace the change back to the hour when Specialist begins resolving requests.
 
 \begin{figure*}[!t]
   \centering
   \input{figures/signal-windows}
-  \caption{Signal windows in the service-desk example. In the middle signal window, Frontline resolves both cases in the earlier feature window and Specialist resolves the focal case in the later one.}
+  \caption{Each signal window contains two hourly state labels. The middle window contains the hour before the routing change and the first hour under the new rule.}
   \label{fig:approach-signal-windows}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/state-distributions}
-  \caption{Observed state distributions in the signal windows. The first and last windows contain only $\mathsf R$ and $\mathsf S$, respectively. The middle window contains equal shares.}
+  \caption{Observed shares of the two states in the service-desk signal windows. The middle window has one label of each state.}
   \label{fig:approach-state-distributions}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/reference-distributions}
-  \caption{Reference distributions for scoring $V_{\mathrm C}$. The recent-window reference has less $\mathsf S$ than the previous-window and whole-log references in this example.}
+  \caption{Reference shares for scoring the signal window that starts at 12:15 ($V_{\mathrm C}$).}
   \label{fig:approach-reference-distributions}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/drift-scores}
-  \caption{Illustrative total-variation scores. The scale uses the middle window's share $\alpha$ of state $\mathsf S$. Missing points indicate that the reference needs more history. The whole-log reference gives the middle window a score of zero.}
+  \caption{Total-variation scores plotted at signal window starts. Missing points indicate that the reference needs more history.}
   \label{fig:approach-drift-scores}
 \end{figure*}

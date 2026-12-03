@@ -1,14 +1,15 @@
 \begin{tikzpicture}[kairo/base, x=1cm, y=1cm]
-  \foreach \fromX/\windowName/\barDescription in {
-    0/A/{Frontline only},
-    4.50/B/{Equal shares},
-    9.00/C/{Specialist resolves the focal case}%
+  \foreach \fromX/\windowName/\windowstart/\share in {
+    0/A/08:15/0,
+    4.50/B/10:15/50,
+    9.00/C/12:15/100%
   } {
-    \node[anchor=west, inner sep=0pt] at (\fromX,1.32) {$P_{\mathrm{\windowName}}$};
+    \node[anchor=west, inner sep=0pt, font=\footnotesize\bfseries] at (\fromX,1.32)
+      {\windowstart};
     \node[anchor=east, inner sep=0pt, text=KairoMuted] at ({\fromX+4.10},1.32)
       {Window $V_{\mathrm{\windowName}}$};
     \node[anchor=north, inner sep=0pt, text=KairoMuted] at ({\fromX+2.05},0.53)
-      {\barDescription};
+      {\share\% $\mathsf S$};
   }
 
   \foreach \fromX/\toX/\state/\shade/\ink in {
