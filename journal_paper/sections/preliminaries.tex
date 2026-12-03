@@ -109,7 +109,7 @@ Resource assignment at activity $a^\star\in A$ uses $O=\{e\in E:a(e)=a^\star,\ r
 \Cref{def:drift} describes when the distribution of a fixed measurement changes and gives the form of the episode bounds used in \Cref{sec:assessment-logs}.
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
-For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ between distinct distributions $\mathcal P^-,\mathcal P^+\in\mathcal D(X)$. Its episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$. The distributions just before onset $b$ and just after end $d$ are $\mathcal P^-$ and $\mathcal P^+$, respectively.
+For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. The onset time $b$ is when the transition begins, and the completion time $d$ is when it ends. The drift episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$.
 \begin{itemize}
   \item \textbf{Sudden drift.} The distribution changes at time $b=d$, so the episode is $[b,b]$.
   \item \textbf{Gradual drift.} The transition from $\mathcal P^-$ to $\mathcal P^+$ takes time, so $b<d$.

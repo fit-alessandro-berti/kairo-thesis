@@ -1,16 +1,16 @@
 \section{Approach}\label{sec:approach}
 
-Kairo constructs a feature matrix for each perspective, scales and optionally reduces it, assigns states by clustering, and compares state distributions over time. \autoref{fig:approach-overview} shows how the stages connect.
+Kairo constructs feature matrices from the event log, scales and optionally reduces them, assigns states by clustering, and compares state distributions over time. \autoref{fig:approach-overview} shows how the stages connect.
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-Kairo uses the observation and time-anchor choices of \Cref{def:process-behavior}. Its intra-case perspective describes individual events in their case histories. Its resource and inter-case perspectives describe calendar windows. Each observation yields one row of features.
+A perspective specifies the unit of observation and which aspect of behavior its features describe. Kairo uses the observation and time-anchor choices of \Cref{def:process-behavior}, with one feature row per observation.
 
 \begin{Definition}[Observation sequences and feature maps]\label{def:feature-representation}
-For an event log $L$, the index $p\in\{\mathrm{intra},\mathrm{res},\mathrm{inter}\}$ denotes the intra-case, resource, or inter-case perspective, respectively. The observation sequence for perspective $p$ is $\sigma_p$, with set $O_p=\operatorname{set}(\sigma_p)$ and time-anchor map $t_p\colon O_p\to\mathbb R$.
+For an event log $L$, each of Kairo's three perspectives $p$ has an observation sequence $\sigma_p$, an observation set $O_p=\operatorname{set}(\sigma_p)$, and a time-anchor map $t_p\colon O_p\to\mathbb R$.
 \begin{itemize}
-  \item \textbf{Intra-case observations.} This perspective uses the full log sequence $\sigma_{\mathrm{intra}}=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, with $O_{\mathrm{intra}}=E$ and $t_{\mathrm{intra}}(e)=t(e)$.
-  \item \textbf{Resource and inter-case observations.} With feature width $\delta_p\in\mathbb R_{>0}$ and an alignment as in \Cref{sec:calendar-windows}, the observation sequence is $\sigma_p=\mathcal W_{\delta_p}[L]\in\mathcal I^*$. Each interval $W\in O_p$ indexes a feature window from \Cref{def:calendar-grid} with event set $E_W$ and time anchor $t_p(W)=b(W)$.
+  \item \textbf{Event observations.} The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. It uses the full log sequence $\sigma_{\mathrm{intra}}=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, with $O_{\mathrm{intra}}=E$ and $t_{\mathrm{intra}}(e)=t(e)$.
+  \item \textbf{Calendar window observations.} The resource perspective ($p=\mathrm{res}$) describes who performs the activities and how work passes between resources. The inter-case perspective ($p=\mathrm{inter}$) describes workload and timing across cases, such as case arrivals and completions. Both use one observation per calendar window. With feature width $\delta_p\in\mathbb R_{>0}$ and an alignment as in \Cref{sec:calendar-windows}, the observation sequence is $\sigma_p=\mathcal W_{\delta_p}[L]\in\mathcal I^*$. Each feature window $W\in O_p$ has event set $E_W$ and time anchor $t_p(W)=b(W)$ as in \Cref{def:calendar-grid}.
   \item \textbf{Feature map.} A feature group contains coordinates computed by the same rule, such as one count per resource. Every observation in the log uses the same selected groups, giving $d_p\in\mathbb N$ coordinates. The map $x_p\colon O_p\to\mathbb R^{d_p}$ gives the feature row $x_p(o)$ of each $o\in O_p$.
   \item \textbf{Feature values.} Ratios with zero denominators, means without values, and sample standard deviations from fewer than two values are set to zero. Within-case gaps and event durations are expressed in minutes.
 \end{itemize}
