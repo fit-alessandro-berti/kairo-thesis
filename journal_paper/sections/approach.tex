@@ -4,26 +4,30 @@ Kairo constructs feature matrices from the event log, scales and optionally redu
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-A perspective specifies the unit of observation and which aspect of behavior its features describe. Kairo uses the observation and time-anchor choices of \Cref{def:process-behavior}, with one feature row per observation.
+Kairo uses three perspectives on the same event log to describe case progress, resource use, and conditions across cases.
 
-\begin{Definition}[Observation sequences and feature maps]\label{def:feature-representation}
-For an event log $L$, each of Kairo's three perspectives $p$ has an observation sequence $\sigma_p$, an observation set $O_p=\operatorname{set}(\sigma_p)$, and a time-anchor map $t_p\colon O_p\to\mathbb R$.
-\begin{itemize}
-  \item \textbf{Event observations.} The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. It uses the full log sequence $\sigma_{\mathrm{intra}}=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, with $O_{\mathrm{intra}}=E$ and $t_{\mathrm{intra}}(e)=t(e)$.
-  \item \textbf{Calendar window observations.} The resource perspective ($p=\mathrm{res}$) describes who performs the activities and how work passes between resources. The inter-case perspective ($p=\mathrm{inter}$) describes workload and timing across cases, such as case arrivals and completions. Both use one observation per calendar window. With feature width $\delta_p\in\mathbb R_{>0}$ and an alignment as in \Cref{sec:calendar-windows}, the observation sequence is $\sigma_p=\mathcal W_{\delta_p}[L]\in\mathcal I^*$. Each feature window $W\in O_p$ has event set $E_W$ and time anchor $t_p(W)=b(W)$ as in \Cref{def:calendar-grid}.
-  \item \textbf{Feature map.} A feature group contains coordinates computed by the same rule, such as one count per resource. Every observation in the log uses the same selected groups, giving $d_p\in\mathbb N$ coordinates. The map $x_p\colon O_p\to\mathbb R^{d_p}$ gives the feature row $x_p(o)$ of each $o\in O_p$.
-  \item \textbf{Feature values.} Ratios with zero denominators, means without values, and sample standard deviations from fewer than two values are set to zero. Within-case gaps and event durations are expressed in minutes.
-\end{itemize}
+\begin{Definition}[Perspective]\label{def:perspective}
+A perspective $p$ for an event log $L$ pairs an aspect of behavior with an observation sequence $\sigma_p$. Its observations form $O_p=\operatorname{set}(\sigma_p)$. The map $t_p\colon O_p\to\mathbb R$ gives each observation's anchor time. A fixed domain $X$ and value map $v\colon O_p\to X$ give the measurement rule $(O_p,X,v,t_p)$ of \Cref{def:process-behavior}, with behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(X)$. Under this rule, a drift episode $[b,d]$ of \Cref{def:drift} covers a transition from $\mathcal P_p^-$ to a distinct $\mathcal P_p^+$, both in $\mathcal D(X)$.
 \end{Definition}
 
-Each interval in the covering grid segment has a feature row, including intervals with no events. The time anchor places that row in the later comparisons in \Cref{sec:approach-signal}.
+The feature rows are used to learn the states of \Cref{def:state-model}. The fitted state labels are the measured values in \Cref{def:state-distributions}.
+
+\begin{Definition}[Feature map]\label{def:feature-map}
+For a perspective $p$ of \Cref{def:perspective}, the map $x_p\colon O_p\to\mathbb R^{d_p}$ gives one feature row per observation. A feature group contains coordinates computed by the same rule, such as one count per resource. The same groups are used throughout the log, giving $d_p\in\mathbb N$ coordinates per row. Ratios with zero denominators, means without values, and sample standard deviations from fewer than two values are set to zero. Within-case gaps and event durations are expressed in minutes.
+\end{Definition}
+
+\begin{Definition}[Feature windows]\label{def:feature-windows}
+For a perspective $p$ with calendar-window observations, the feature width $\delta_p\in\mathbb R_{>0}$ and alignment determine the sequence $\sigma_p=\mathcal W_{\delta_p}[L]\in\mathcal I^*$ of \Cref{def:calendar-grid}. A feature window is an interval $W\in O_p$ with event set $E_W$ and anchor $t_p(W)=b(W)$. The sequence retains intervals with $E_W=\varnothing$.
+\end{Definition}
 
 \subsubsection{Intra-Case Perspective}
 
-\Cref{def:intra-features} describes the activity history through the current event and measures its position within the case.
+\begin{Definition}[Intra-case perspective]\label{def:intra-perspective}
+The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. Its sequence is $\sigma_p=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, so $O_p=E$ and $t_p(e)=t(e)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of these event measurements.
+\end{Definition}
 
 \begin{Definition}[Intra-case features]\label{def:intra-features}
-The intra-case features of event $e=e_{c_0,j}$ use its case prefix $\pi(e)\in E^j$ from \Cref{def:case-history}. The count of activity $a^\star\in A$ in this prefix is $N_{a^\star}(e)=|\{v\in\operatorname{set}(\pi(e)):a(v)=a^\star\}|\in\mathbb N_0$.
+The features of event $e=e_{c_0,j}$ in \Cref{def:intra-perspective} use its case prefix $\pi(e)\in E^j$ from \Cref{def:case-history}. The count of activity $a^\star\in A$ in this prefix is $N_{a^\star}(e)=|\{v\in\operatorname{set}(\pi(e)):a(v)=a^\star\}|\in\mathbb N_0$.
 \begin{itemize}
   \item \textbf{Current activity.} The coordinate for $a^\star$ is $\mathbf{1}[a(e)=a^\star]$.
   \item \textbf{Past activities.} A lag of $\ell$ looks back $\ell$ positions. With a maximum lag $h_{\mathrm{lag}}\in\mathbb N_0$, each $\ell=1,\ldots,h_{\mathrm{lag}}$ has a group of indicators. The coordinate for $a^\star$ at lag $\ell$ is $\mathbf{1}[a(e_{c_0,j-\ell})=a^\star]$ if $j>\ell$, and zero otherwise.
@@ -41,10 +45,14 @@ The selected groups form $x_{\mathrm{intra}}(e)\in\mathbb R^{d_{\mathrm{intra}}}
 
 \subsubsection{Resource Perspective}
 
-\Cref{def:resource-features} summarizes resource activity in each feature window. Consecutive events of the same case can contribute a handover across feature-window boundaries.
+\begin{Definition}[Resource perspective]\label{def:resource-perspective}
+The resource perspective ($p=\mathrm{res}$) describes who performs activities and how work passes between resources. Its observation set $O_p$ consists of the feature windows of \Cref{def:feature-windows}, with $t_p(W)=b(W)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of measured assignment and handover patterns.
+\end{Definition}
+
+Consecutive events of the same case can contribute a handover across feature-window boundaries.
 
 \begin{Definition}[Resource features]\label{def:resource-features}
-For $W\in O_{\mathrm{res}}$, the set $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}\subseteq E_W$ contains the events with recorded resources. Of these, the events performed by $\rho\in R$ form $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$. A handover occurs when an event $e$ and its predecessor $e^-$ from \Cref{def:case-history} have different recorded resources. The set of receiving events in $W$ is
+For a window $W\in O_{\mathrm{res}}$ of \Cref{def:resource-perspective}, the set $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}\subseteq E_W$ contains the events with recorded resources. Of these, the events performed by $\rho\in R$ form $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$. A handover occurs when an event $e$ and its predecessor $e^-$ from \Cref{def:case-history} have different recorded resources. The set of receiving events in $W$ is
 \[
  H_W=\{e\in E_W^{\mathrm{res}}: e^-\text{ exists},\
                                   r(e^-)\notin\{\bot,r(e)\}\}\subseteq E_W^{\mathrm{res}}.
@@ -69,14 +77,18 @@ Activity-resource shares can reveal a reassignment even when the total number of
 
 \subsubsection{Inter-Case Perspective}
 
-\Cref{def:inter-features} uses the full event sequence to summarize activity and timing across cases. The distinction between case arrivals and completions helps separate changes in incoming demand from changes in how quickly work finishes.
+\begin{Definition}[Inter-case perspective]\label{def:inter-perspective}
+The inter-case perspective ($p=\mathrm{inter}$) describes workload and timing across cases, including case arrivals, completions, and the time between events. Its observation set $O_p$ consists of the feature windows of \Cref{def:feature-windows}, with $t_p(W)=b(W)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of these window measurements.
+\end{Definition}
+
+The distinction between case arrivals and completions helps separate changes in incoming demand from changes in how quickly work finishes.
 
 \begin{Definition}[Inter-case features]\label{def:inter-features}
-For $W\in O_{\mathrm{inter}}$, the events $E_W$ give the active cases $C_W=\{c(e):e\in E_W\}\subseteq C$. Case counts are in $\mathbb N_0$. Attribute features use selected numerical or categorical case attributes from \Cref{def:event-log}.
+For a window $W\in O_{\mathrm{inter}}$ of \Cref{def:inter-perspective}, the events $E_W$ give the active cases $C_W=\{c(e):e\in E_W\}\subseteq C$. Case counts are in $\mathbb N_0$. Attribute features use selected numerical or categorical case attributes from \Cref{def:event-log}.
 \begin{itemize}
   \item \textbf{Active cases.} The count is $|C_W|$.
   \item \textbf{Arrivals and completions.} The counts use the case endpoints from \Cref{def:case-history} and are $|\{c_0\in C:s_{c_0}\in W\}|$ and $|\{c_0\in C:f_{c_0}\in W\}|$, respectively.
-  \item \textbf{Events per active case.} The ratio $|E_W|/|C_W|$ is in $\mathbb R_{\geq0}$ under the zero-denominator convention of \Cref{def:feature-representation}.
+  \item \textbf{Events per active case.} The ratio $|E_W|/|C_W|$ is in $\mathbb R_{\geq0}$ under the zero-denominator convention of \Cref{def:feature-map}.
   \item \textbf{Within-case gaps.} The features are the mean and sample standard deviation of $(g(e):e\in E_W,\ e^-\text{ exists})$ using \Cref{def:case-history}. Each gap contributes to the window of its later event.
   \item \textbf{Stalled cases.} For a stall threshold $\eta_{\mathrm{stall}}\in\mathbb R_{>0}$, a case is stalled if $d(W)$ lies strictly between consecutive events and the time since the earlier event exceeds that threshold. Using the successor $e^+$ from \Cref{def:case-history}, the count is
   \[
@@ -98,7 +110,7 @@ A stalled case may have no events in the current feature window. For categorical
 Feature columns can measure counts, proportions, or durations. A column with a large numerical range can dominate clustering distances. \Cref{def:cluster-representation} specifies how Kairo rescales columns and optionally projects observations to fewer dimensions. Case identifiers and timestamps remain attached to each row as metadata.
 
 \begin{Definition}[Scaling and projection]\label{def:cluster-representation}
-For a perspective $p$, scaling and optional projection transform the rows of the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ from \Cref{def:feature-representation} into the clustering vectors $z_p(o)$.
+For a perspective $p$, scaling and optional projection transform the rows of the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ from \Cref{def:feature-map} into the clustering vectors $z_p(o)$.
 \begin{itemize}
   \item \textbf{Column scaling.} The value $x_{pi}(o)$ is coordinate $i$ of $x_p(o)$. A selected column has an offset $\mu_{pi}\in\mathbb R$ and a scale $\kappa_{pi}$ computed across $O_p$. Standard score scaling uses the mean and sample standard deviation. Min-max scaling uses the minimum and the maximum minus the minimum. The scaled coordinate is
   \[
@@ -125,7 +137,7 @@ The activity indicators can retain their original scale. PCA can compress relate
 Clustering groups observations with similar vectors from \Cref{sec:approach-reduction}. Kairo fits one clustering model to the complete log for a given representation and set of clustering parameters. It uses the same fitted labels in every window so that their frequencies can be compared over time.
 
 \begin{Definition}[State model and trajectories]\label{def:state-model}
-The state model for perspective $p$ uses the observations and time anchors in \Cref{def:feature-representation} and the vectors $z_p(o)$ in \Cref{def:cluster-representation}.
+The state model for perspective $p$ uses the observations and time anchors in \Cref{def:perspective} and the vectors $z_p(o)$ in \Cref{def:cluster-representation}.
 \begin{itemize}
   \item \textbf{Labels and states.} The fitted model assigns a label $s_p(o)$ to $o\in O_p$ using $z_p(o)$. The observed label set is $S_p=\{s_p(o):o\in O_p\}$, giving $s_p\colon O_p\to S_p$. The state for $s\in S_p$ is $\{o\in O_p:s_p(o)=s\}\subseteq O_p$.
   \item \textbf{Trajectory.} A trajectory is a sequence in $(O_p\times S_p)^*$ of pairs $(o,s_p(o))$. An intra-case trajectory follows the order of $\tau_{c_0}$, and resource and inter-case trajectories follow the order of $\sigma_p$.
@@ -176,13 +188,13 @@ These measures describe the fitted representation. \Cref{sec:assessment} evaluat
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-After fitting, the measurement in \Cref{def:process-behavior} uses the assigned label $v(o)=s_p(o)$ with domain $X=S_p$ from \Cref{def:state-model}. Kairo counts these labels in a second grid of calendar windows called \emph{signal windows}. Choose a width that pools enough observations to estimate state shares at the time resolution of interest. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
+After fitting, Kairo estimates state shares by counting labels in a second grid of calendar intervals called \emph{signal windows}. Wider windows can pool more observations at a coarser time resolution. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
 
 \begin{Definition}[Signal windows and state distributions]\label{def:state-distributions}
-For perspective $p$, the signal uses the observations $O_p$ and anchors $t_p(o)$ from \Cref{def:feature-representation} and their labels $s_p(o)$ from \Cref{def:state-model}.
+For perspective $p$, the label set $S_p$ and map $s_p$ of \Cref{def:state-model} give the measurement rule $(O_p,S_p,s_p,t_p)$ of \Cref{def:perspective}. The behavior $\mathcal P_p(u)\in\mathcal D(S_p)$ for this rule is the distribution of state labels at anchor time $u$.
 \begin{itemize}
-  \item \textbf{Signal windows.} The signal width is $\Delta\in\mathbb R_{>0}$. For feature-window observations, the signal grid uses the feature grid's alignment convention and $\Delta\geq\delta_p$. The grid formulas of \Cref{def:calendar-grid} use the earliest and latest observation anchors as the span endpoints. The sequence $(V_1,\ldots,V_m)\in\mathcal I^m$ contains the intervals with at least one anchor, in start-time order.
-  \item \textbf{Empirical state distribution.} The window $V_j$ contains the observations $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}\subseteq O_p$ and has count $N_j=|O_{p,j}|\in\mathbb N$. Its empirical distribution $P_j\in\mathcal D(S_p)$ gives the state shares
+  \item \textbf{Signal windows.} The signal width is $\Delta\in\mathbb R_{>0}$. For feature windows in \Cref{def:feature-windows}, the signal grid uses the same alignment convention and $\Delta\geq\delta_p$. The grid formulas of \Cref{def:calendar-grid} use the earliest and latest observation anchors as the span endpoints. The sequence $(V_1,\ldots,V_m)\in\mathcal I^m$ contains the intervals with at least one anchor, in start-time order.
+  \item \textbf{Empirical state distribution.} The window $V_j$ contains the observations $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}\subseteq O_p$ and has count $N_j=|O_{p,j}|\in\mathbb N$. The empirical distribution $P_j\in\mathcal D(S_p)$ estimates the label probabilities over $V_j$ through the state shares
   \[
      P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
      \qquad s\in S_p.
