@@ -183,28 +183,28 @@ For \textbf{\ref{rq:comparison}}, \Cref{tab:assessment-kairo-results,tab:assessm
 \small
 \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xrrrrrrr@{}}
 \toprule
-\textbf{Perspective} & \textbf{Clustering} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\textbf{Perspective} & \textbf{Clustering} & \textbf{Profile} & Logs & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Intra-case & K-means & Previous & \textbf{23} & \goodResult{21} & 72 & \goodResult{16} & 0.226 & \goodResult{0.568} & \goodResult{0.323} \\
-& & Recent & \textbf{23} & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
-& SOM & Previous & \textbf{23} & \goodResult{20} & \poorResult{73} & 17 & 0.215 & \goodResult{0.541} & 0.308 \\
-& & Recent & \textbf{23} & 10 & \goodResult{22} & \poorResult{27} & \goodResult{0.312} & 0.270 & 0.290 \\
+Intra-case & K-means & Previous & 23 & \goodResult{21} & 72 & \goodResult{16} & 0.226 & \goodResult{0.568} & \goodResult{0.323} \\
+& & Recent & 23 & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
+& SOM & Previous & 23 & \goodResult{20} & \poorResult{73} & 17 & 0.215 & \goodResult{0.541} & 0.308 \\
+& & Recent & 23 & 10 & \goodResult{22} & \poorResult{27} & \goodResult{0.312} & 0.270 & 0.290 \\
 & DBSCAN & Previous & 19 & \goodResult{17} & 58 & \goodResult{15} & 0.227 & \goodResult{0.531} & \goodResult{0.318} \\
 & & Recent & 19 & \poorResult{9} & \goodResult{16} & 23 & \goodResult{0.360} & 0.281 & \goodResult{0.316} \\
 \midrule
-Resource & K-means & Previous & \poorResult{18} & 14 & 57 & \goodResult{16} & \poorResult{0.197} & 0.467 & 0.277 \\
-& & Recent & \poorResult{18} & 10 & \textbf{14} & 20 & \textbf{0.417} & 0.333 & \textbf{0.370} \\
-& SOM & Previous & \poorResult{18} & 16 & 59 & \textbf{14} & \poorResult{0.213} & \goodResult{0.533} & 0.305 \\
-& & Recent & \poorResult{18} & \poorResult{9} & \goodResult{18} & 21 & \goodResult{0.333} & 0.300 & \goodResult{0.316} \\
-& DBSCAN & Previous & \poorResult{18} & 15 & \poorResult{75} & \goodResult{15} & \poorResult{0.167} & 0.500 & 0.250 \\
-& & Recent & \poorResult{18} & \poorResult{6} & \goodResult{18} & 24 & \goodResult{0.250} & \poorResult{0.200} & \poorResult{0.222} \\
+Resource & K-means & Previous & 18 & 14 & 57 & \goodResult{16} & \poorResult{0.197} & 0.467 & 0.277 \\
+& & Recent & 18 & 10 & \textbf{14} & 20 & \textbf{0.417} & 0.333 & \textbf{0.370} \\
+& SOM & Previous & 18 & 16 & 59 & \textbf{14} & \poorResult{0.213} & \goodResult{0.533} & 0.305 \\
+& & Recent & 18 & \poorResult{9} & \goodResult{18} & 21 & \goodResult{0.333} & 0.300 & \goodResult{0.316} \\
+& DBSCAN & Previous & 18 & 15 & \poorResult{75} & \goodResult{15} & \poorResult{0.167} & 0.500 & 0.250 \\
+& & Recent & 18 & \poorResult{6} & \goodResult{18} & 24 & \goodResult{0.250} & \poorResult{0.200} & \poorResult{0.222} \\
 \midrule
-Inter-case & K-means & Previous & \textbf{23} & \goodResult{18} & \poorResult{81} & 19 & \poorResult{0.182} & 0.486 & 0.265 \\
-& & Recent & \textbf{23} & \poorResult{9} & 28 & \poorResult{28} & 0.243 & \poorResult{0.243} & 0.243 \\
-& SOM & Previous & \textbf{23} & \textbf{22} & \poorResult{80} & \goodResult{15} & 0.216 & \textbf{0.595} & \goodResult{0.317} \\
-& & Recent & \textbf{23} & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
-& DBSCAN & Previous & \textbf{23} & 16 & \poorResult{110} & 21 & \poorResult{0.127} & 0.432 & \poorResult{0.196} \\
-& & Recent & \textbf{23} & \poorResult{8} & 28 & \poorResult{29} & 0.222 & \poorResult{0.216} & \poorResult{0.219} \\
+Inter-case & K-means & Previous & 23 & \goodResult{18} & \poorResult{81} & 19 & \poorResult{0.182} & 0.486 & 0.265 \\
+& & Recent & 23 & \poorResult{9} & 28 & \poorResult{28} & 0.243 & \poorResult{0.243} & 0.243 \\
+& SOM & Previous & 23 & \textbf{22} & \poorResult{80} & \goodResult{15} & 0.216 & \textbf{0.595} & \goodResult{0.317} \\
+& & Recent & 23 & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
+& DBSCAN & Previous & 23 & 16 & \poorResult{110} & 21 & \poorResult{0.127} & 0.432 & \poorResult{0.196} \\
+& & Recent & 23 & \poorResult{8} & 28 & \poorResult{29} & 0.222 & \poorResult{0.216} & \poorResult{0.219} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -217,35 +217,35 @@ Inter-case & K-means & Previous & \textbf{23} & \goodResult{18} & \poorResult{81
 \begin{adjustwidth}{-\extralength}{0cm}
 \begin{tabularx}{\fulllength}{@{}l>{\raggedright\arraybackslash}Xrrrrrrr@{}}
 \toprule
-\textbf{Implementation} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\textbf{Implementation} & \textbf{Profile} & Logs & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Bose relation count & Relation count & \textbf{23} & 18 & \poorResult{166} & 19 & 0.098 & 0.486 & 0.163 \\
-DFG frequency & Permutation test & \textbf{23} & \goodResult{20} & 89 & \goodResult{17} & 0.183 & \goodResult{0.541} & 0.274 \\
-& Wide likelihood-ratio test & \textbf{23} & 19 & 74 & 18 & \goodResult{0.204} & 0.514 & \goodResult{0.292} \\
-Event relations & Fixed window & \textbf{23} & 12 & 88 & 25 & 0.120 & 0.324 & 0.175 \\
-& Adaptive window & \textbf{23} & \poorResult{10} & 72 & \poorResult{27} & 0.122 & \poorResult{0.270} & 0.168 \\
-Local completeness & Locally complete windows & \textbf{23} & \goodResult{21} & \poorResult{280} & \goodResult{16} & \poorResult{0.070} & \goodResult{0.568} & \poorResult{0.124} \\
-Relation invariance & Stable relations & \textbf{23} & \goodResult{22} & \poorResult{382} & \goodResult{15} & \poorResult{0.054} & \goodResult{0.595} & \poorResult{0.100} \\
-Graph metrics & PELT & \textbf{23} & 11 & \goodResult{47} & 26 & 0.190 & 0.297 & 0.232 \\
-Run distribution & Fixed window & \textbf{23} & \poorResult{7} & 73 & \poorResult{30} & \poorResult{0.087} & \poorResult{0.189} & \poorResult{0.120} \\
-& Adaptive window & \textbf{23} & \poorResult{6} & \goodResult{55} & \poorResult{31} & 0.098 & \poorResult{0.162} & \poorResult{0.122} \\
-Trace variant frequency & Permutation test & \textbf{23} & 18 & 67 & 19 & \goodResult{0.212} & 0.486 & \goodResult{0.295} \\
-& Wide permutation test & \textbf{23} & \goodResult{20} & \goodResult{66} & \goodResult{17} & \goodResult{0.233} & \goodResult{0.541} & \goodResult{0.325} \\
-Earth Mover distance & Control flow & \textbf{23} & \goodResult{20} & \poorResult{153} & \goodResult{17} & 0.116 & \goodResult{0.541} & 0.190 \\
-& Time-aware & \textbf{23} & 12 & 111 & 25 & 0.098 & 0.324 & 0.150 \\
-Calendar indicators & Basic PELT & \textbf{23} & 13 & 76 & 24 & 0.146 & 0.351 & 0.206 \\
-& Enriched PELT & \textbf{23} & \goodResult{21} & 120 & \goodResult{16} & 0.149 & \goodResult{0.568} & 0.236 \\
-& Basic ADWIN & \textbf{23} & \poorResult{7} & 97 & \poorResult{30} & \poorResult{0.067} & \poorResult{0.189} & \poorResult{0.099} \\
-CV-based indicators & Enriched PELT & \textbf{23} & \textbf{25} & \poorResult{325} & \goodResult{12} & \poorResult{0.071} & \textbf{0.676} & \poorResult{0.129} \\
-Conformance & Fixed Page-Hinkley & \textbf{23} & 16 & 78 & 21 & 0.170 & 0.432 & 0.244 \\
-& ADWIN with relearning & \textbf{23} & \poorResult{2} & \goodResult{28} & \poorResult{35} & \poorResult{0.067} & \poorResult{0.054} & \poorResult{0.060} \\
-Conformance profile & PELT & \textbf{23} & \poorResult{7} & \textbf{5} & \poorResult{30} & \goodResult{0.583} & \poorResult{0.189} & \goodResult{0.286} \\
-Declare profiles & PELT & \textbf{23} & \poorResult{10} & \goodResult{9} & \poorResult{27} & \goodResult{0.526} & \poorResult{0.270} & \goodResult{0.357} \\
-Version clustering & Window similarity & \textbf{23} & 15 & \goodResult{10} & 22 & \textbf{0.600} & 0.405 & \textbf{0.484} \\
-Cluster frequency & Trained K-means & \textbf{23} & 11 & 106 & 26 & \poorResult{0.094} & 0.297 & 0.143 \\
-Multivariate features & Flow and timing MMD & \textbf{23} & 19 & \poorResult{161} & 18 & 0.106 & 0.514 & 0.175 \\
-& Activity-resource MMD & \poorResult{18} & \goodResult{20} & 83 & \textbf{10} & \goodResult{0.194} & \goodResult{0.667} & \goodResult{0.301} \\
-Supervised similarity & Independently trained classifier & \textbf{23} & \goodResult{23} & \poorResult{158} & \goodResult{14} & 0.127 & \goodResult{0.622} & 0.211 \\
+Bose relation count & Relation count & 23 & 18 & \poorResult{166} & 19 & 0.098 & 0.486 & 0.163 \\
+DFG frequency & Permutation test & 23 & \goodResult{20} & 89 & \goodResult{17} & 0.183 & \goodResult{0.541} & 0.274 \\
+& Wide likelihood-ratio test & 23 & 19 & 74 & 18 & \goodResult{0.204} & 0.514 & \goodResult{0.292} \\
+Event relations & Fixed window & 23 & 12 & 88 & 25 & 0.120 & 0.324 & 0.175 \\
+& Adaptive window & 23 & \poorResult{10} & 72 & \poorResult{27} & 0.122 & \poorResult{0.270} & 0.168 \\
+Local completeness & Locally complete windows & 23 & \goodResult{21} & \poorResult{280} & \goodResult{16} & \poorResult{0.070} & \goodResult{0.568} & \poorResult{0.124} \\
+Relation invariance & Stable relations & 23 & \goodResult{22} & \poorResult{382} & \goodResult{15} & \poorResult{0.054} & \goodResult{0.595} & \poorResult{0.100} \\
+Graph metrics & PELT & 23 & 11 & \goodResult{47} & 26 & 0.190 & 0.297 & 0.232 \\
+Run distribution & Fixed window & 23 & \poorResult{7} & 73 & \poorResult{30} & \poorResult{0.087} & \poorResult{0.189} & \poorResult{0.120} \\
+& Adaptive window & 23 & \poorResult{6} & \goodResult{55} & \poorResult{31} & 0.098 & \poorResult{0.162} & \poorResult{0.122} \\
+Trace variant frequency & Permutation test & 23 & 18 & 67 & 19 & \goodResult{0.212} & 0.486 & \goodResult{0.295} \\
+& Wide permutation test & 23 & \goodResult{20} & \goodResult{66} & \goodResult{17} & \goodResult{0.233} & \goodResult{0.541} & \goodResult{0.325} \\
+Earth Mover distance & Control flow & 23 & \goodResult{20} & \poorResult{153} & \goodResult{17} & 0.116 & \goodResult{0.541} & 0.190 \\
+& Time-aware & 23 & 12 & 111 & 25 & 0.098 & 0.324 & 0.150 \\
+Calendar indicators & Basic PELT & 23 & 13 & 76 & 24 & 0.146 & 0.351 & 0.206 \\
+& Enriched PELT & 23 & \goodResult{21} & 120 & \goodResult{16} & 0.149 & \goodResult{0.568} & 0.236 \\
+& Basic ADWIN & 23 & \poorResult{7} & 97 & \poorResult{30} & \poorResult{0.067} & \poorResult{0.189} & \poorResult{0.099} \\
+CV-based indicators & Enriched PELT & 23 & \textbf{25} & \poorResult{325} & \goodResult{12} & \poorResult{0.071} & \textbf{0.676} & \poorResult{0.129} \\
+Conformance & Fixed Page-Hinkley & 23 & 16 & 78 & 21 & 0.170 & 0.432 & 0.244 \\
+& ADWIN with relearning & 23 & \poorResult{2} & \goodResult{28} & \poorResult{35} & \poorResult{0.067} & \poorResult{0.054} & \poorResult{0.060} \\
+Conformance profile & PELT & 23 & \poorResult{7} & \textbf{5} & \poorResult{30} & \goodResult{0.583} & \poorResult{0.189} & \goodResult{0.286} \\
+Declare profiles & PELT & 23 & \poorResult{10} & \goodResult{9} & \poorResult{27} & \goodResult{0.526} & \poorResult{0.270} & \goodResult{0.357} \\
+Version clustering & Window similarity & 23 & 15 & \goodResult{10} & 22 & \textbf{0.600} & 0.405 & \textbf{0.484} \\
+Cluster frequency & Trained K-means & 23 & 11 & 106 & 26 & \poorResult{0.094} & 0.297 & 0.143 \\
+Multivariate features & Flow and timing MMD & 23 & 19 & \poorResult{161} & 18 & 0.106 & 0.514 & 0.175 \\
+& Activity-resource MMD & 18 & \goodResult{20} & 83 & \textbf{10} & \goodResult{0.194} & \goodResult{0.667} & \goodResult{0.301} \\
+Supervised similarity & Independently trained classifier & 23 & \goodResult{23} & \poorResult{158} & \goodResult{14} & 0.127 & \goodResult{0.622} & 0.211 \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
