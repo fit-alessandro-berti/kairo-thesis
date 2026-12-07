@@ -125,11 +125,11 @@ Concept drift concerns a change in the distribution of measured outcomes over ti
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
 For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. For the rule in \Cref{def:state-model}, $X=S$ and the drift changes the probabilities of the same labels across periods.
 
-The onset time $b$ is when the transition begins, and the completion time $d$ is when it ends. The drift episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$.
+A \emph{drift episode} is one occurrence of this transition. Its timing is the closed interval $[b,d]\subseteq\mathbb R$ from onset $b$ to completion $d$, where $b\leq d$.
 \begin{itemize}
   \item \textbf{Sudden drift.} The distribution changes at time $b=d$, so the episode is $[b,b]$.
   \item \textbf{Gradual drift.} The transition from $\mathcal P^-$ to $\mathcal P^+$ takes time, so $b<d$.
-  \item \textbf{Recurring drift.} A drift is recurring if the new distribution $\mathcal P^+$ occurred in a period preceding the one with distribution $\mathcal P^-$ immediately before this episode.
+  \item \textbf{Recurring drift.} The process returns to a distribution $\mathcal P^+$ that it had before the period with $\mathcal P^-$. The return is a distinct episode with its own onset and completion times.
 \end{itemize}
 \end{Definition}
 
