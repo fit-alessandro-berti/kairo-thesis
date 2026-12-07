@@ -120,7 +120,7 @@ Using the labels as measured values gives the rule $(O,S,s,T)$ of \Cref{def:proc
 
 For example, suppose observations at 09:00, 09:10, and 09:20 receive labels $\mathsf A,\mathsf A,\mathsf B$ and the trajectory ends at 09:30. Under \autoref{def:state-model}, the two consecutive $\mathsf A$ observations form one visit from 09:00 to 09:20. The $\mathsf B$ visit runs from 09:20 to 09:30. Visits show how long a trajectory stays in each state, while label shares summarize how often each state occurs among the observations in a period.
 
-Concept drift concerns a change in the probabilities of measured outcomes, such as the probabilities of the states. The bounds of a drift episode in \autoref{def:drift} record when that transition begins and ends.
+Concept drift concerns a change in the distribution of measured outcomes over time~\cite{webb2016characterizing}. The bounds of a drift episode in \autoref{def:drift} record when the transition begins and ends.
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
 For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. For the rule in \Cref{def:state-model}, $X=S$ and the drift changes the probabilities of the same labels across periods.

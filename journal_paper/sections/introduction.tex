@@ -2,7 +2,7 @@
 \label{sec:introduction}
 
 \paragraph{Problem statement.}
-Process mining uses records of work to understand how a process operates~\cite{vanderaalst2016process}. When a process changes, a model discovered from the full event log can mix behavior from different periods. This change in the underlying behavior is called \emph{concept drift}. Locating a drift helps an analyst choose which periods to compare and which cases, activities, or resources to inspect.
+Process mining uses records of work to understand how a process operates~\cite{dumas2018monitoring}. When a process changes, a model discovered from the full event log can mix behavior from different periods. This change in the underlying behavior is called \emph{concept drift}. Locating a drift helps an analyst choose which periods to compare and which cases, activities, or resources to inspect.
 
 The evidence available to a detector depends on what it measures. For example, a service desk may route requests through the same activities after transferring the work to another team. If more requests arrive, waiting times may grow while the order of activities stays the same. Research has emphasized changes in activity order, and some approaches also track time, resources, or case attributes~\cite{sato2022survey}. We address how to combine related measurements within each perspective, locate changes in those summaries over time, and let analysts inspect the evidence behind a candidate change.
 
