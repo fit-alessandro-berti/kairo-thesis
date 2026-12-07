@@ -145,3 +145,23 @@ Choose a comparison $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\g
 \input{sections/signal-example}
 
 A high score marks a period to inspect for drift in $\mathcal P_p$ (\Cref{sec:concept-drift}). Sampling variation can produce large differences when few observations contribute, so the benchmark screens low-support windows when turning scores into alarms (\Cref{sec:assessment-config}).
+
+\subsection{Combining Drift Scores Across Perspectives}\label{sec:approach-combined}
+
+A change can affect several aspects of a process at once. In \Cref{sec:approach-example}, the routing change affects both who resolves requests and the time to resolution. A combined signal gives the analyst one timeline of scores for deciding which periods to inspect.
+
+\begin{Definition}[Aligned and rescaled perspective scores]\label{def:aligned-drift-scores}
+Let $\Pi$ be a finite set of at least two perspectives on the same log. Choose one signal grid whose width and alignment satisfy \Cref{def:signal-windows} for every selected perspective. For a half-open interval $V$ on this grid, let $\lambda_p(V)$ denote the score of \Cref{def:state-signal} for perspective $p\in\Pi$ whenever a score exists for that interval. Given a fixed positive scale $a_p$, the rescaled score is $\widetilde\lambda_p(V)=\lambda_p(V)/a_p$.
+\end{Definition}
+
+When the grids differ, recompute the state shares and scores on a compatible shared grid from the fitted labels. Choose scales with the same interpretation across perspectives. If all use total variation, $a_p=1$ gives scores in $[0,1]$. Using each perspective's fixed positive alarm threshold for $a_p$ makes a rescaled score of one correspond to reaching that threshold.
+
+\begin{Definition}[Combined drift score and signal]\label{def:combined-drift-score}
+Choose fixed weights $w_p>0$ with $\sum_{p\in\Pi}w_p=1$. For each interval $V$ with a rescaled score from \Cref{def:aligned-drift-scores} in every selected perspective, define the combined drift score
+\[
+  \Lambda(V)=\sum_{p\in\Pi}w_p\,\widetilde\lambda_p(V).
+\]
+The combined signal is the sequence of pairs $(b(V),\Lambda(V))$ for these intervals, in start-time order.
+\end{Definition}
+
+Equal weights give the ordinary mean. If the rescaled resource and inter-case scores are $0.50$ and $0.30$, their equally weighted score is $0.40$. The individual terms show which perspective contributed most to the combined value. The assessment in \Cref{sec:assessment-config} evaluates individual perspective profiles.
