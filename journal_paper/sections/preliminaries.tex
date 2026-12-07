@@ -106,13 +106,25 @@ Process behavior for a fixed rule is the map $\mathcal P\colon\mathbb R\to\mathc
 
 Resource assignment at activity $a^\star\in A$ uses $O=\{e\in E:a(e)=a^\star,\ r(e)\ne\bot\}$, $X=\Sigma$, $v(e)=r(e)$, and $T(e)=t(e)$. The chance of assignment to resource $\rho$ at time $u$ is $\mathcal P(u)(\rho)$. Seven assignments to $\rho$ among ten eligible events in a window give the observed share $7/10$, an estimate for that period.
 
-\Cref{def:drift} describes when the distribution of a fixed measurement changes and gives the form of the episode bounds used in \Cref{sec:assessment-logs}.
+\begin{Definition}[State model and trajectories]\label{def:state-model}
+A state model uses the observation set $O$ and time-anchor map $T$ of \Cref{def:process-behavior}.
+\begin{itemize}
+  \item \textbf{Labels and states.} A fixed rule assigns each $o\in O$ a label $s(o)$ in a finite set $S$, giving the map $s\colon O\to S$. An observed label $q\in S$ identifies the state $\{o\in O:s(o)=q\}$ of observations assigned that label.
+  \item \textbf{Trajectory.} For a time-ordered sequence $(o_1,\ldots,o_m)\in O^m$, its trajectory is the sequence $((o_1,s(o_1)),\ldots,(o_m,s(o_m)))\in(O\times S)^m$. Entries with equal anchor times retain their order in the given sequence.
+  \item \textbf{State visit.} A visit is a maximal run of consecutive entries with the same label. It begins at the anchor of its first observation and ends when the next visit begins. The final visit ends at a specified time at or after the last observation anchor.
+\end{itemize}
+Using the labels as measured values gives the rule $(O,S,s,T)$ of \Cref{def:process-behavior}. Its behavior $\mathcal P(u)\in\mathcal D(S)$ gives the probabilities of the labels at anchor time $u$.
+\end{Definition}
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
-For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. The onset time $b$ is when the transition begins, and the completion time $d$ is when it ends. The drift episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$.
+For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. For the rule in \Cref{def:state-model}, $X=S$ and the drift changes the probabilities of the same labels across periods.
+
+The onset time $b$ is when the transition begins, and the completion time $d$ is when it ends. The drift episode is the closed interval $[b,d]\subseteq\mathbb R$ with $b\leq d$.
 \begin{itemize}
   \item \textbf{Sudden drift.} The distribution changes at time $b=d$, so the episode is $[b,b]$.
   \item \textbf{Gradual drift.} The transition from $\mathcal P^-$ to $\mathcal P^+$ takes time, so $b<d$.
   \item \textbf{Recurring drift.} A drift is recurring if the new distribution $\mathcal P^+$ occurred in a period preceding the one with distribution $\mathcal P^-$ immediately before this episode.
 \end{itemize}
 \end{Definition}
+
+\Cref{sec:assessment-logs} uses these episode bounds for the benchmark annotations.

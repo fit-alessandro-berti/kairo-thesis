@@ -7,12 +7,12 @@ Kairo constructs feature matrices from the event log, scales and optionally redu
 Kairo uses three perspectives on the same event log to describe case progress, resource use, and conditions across cases.
 
 \begin{Definition}[Perspective]\label{def:perspective}
-A perspective $p$ on an event log $L$ pairs an aspect of behavior with the ordered list $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations. For the intra-case perspective, the entries are the log events, ordered by timestamp with input position breaking ties (\Cref{def:ordered-log}). For the resource and inter-case perspectives, the entries are feature windows in start-time order (\Cref{def:feature-windows}). The observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
+A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
 
-A fixed domain $X$ and value map $v\colon O_p\to X$ give the measurement rule $(O_p,X,v,t_p)$ of \Cref{def:process-behavior}, with behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(X)$. Under this rule, a drift episode $[b,d]$ of \Cref{def:drift} covers a transition from $\mathcal P_p^-$ to a distinct $\mathcal P_p^+$, both in $\mathcal D(X)$.
+With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
 \end{Definition}
 
-The feature rows are used to learn the states of \Cref{def:state-model}. The fitted state labels are the measured values in \Cref{def:state-distributions}.
+Kairo learns each label map from the feature rows for its perspective (\Cref{sec:approach-states}).
 
 \begin{Definition}[Feature map]\label{def:feature-map}
 For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns one row $x_p(o)$ to each observation $o\in O_p$. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every row in the log.
@@ -21,13 +21,13 @@ For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to
 \begin{Definition}[Feature windows]\label{def:feature-windows}
 A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
 
-For each window $W\in O_p$, $E_W$ contains the events whose timestamps fall in $W$. The time anchor is the start of the window, $t_p(W)=b(W)$. The sequence includes windows with no events.
+For each window $W\in O_p$, $E_W$ contains the events whose timestamps fall in $W$. The time anchor is the start of the window, $t_p(W)=b(W)$. The trajectory of \Cref{def:state-model} labels all windows in $\sigma_p$, including those with no events. Its final visit ends at $d(W)$ for the last window $W$.
 \end{Definition}
 
 \subsubsection{Intra-Case Perspective}
 
 \begin{Definition}[Intra-case perspective]\label{def:intra-perspective}
-The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. Its sequence is $\sigma_p=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, so $O_p=E$ and $t_p(e)=t(e)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of these event measurements.
+The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. Its sequence is $\sigma_p=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, so $O_p=E$ and $t_p(e)=t(e)$. A trajectory for case $c_0$ labels the events of its trace $\tau_{c_0}$ in order. Its final visit ends at the case completion time $f_{c_0}$ (\Cref{def:case-history}).
 \end{Definition}
 
 \begin{Definition}[Intra-case features]\label{def:intra-features}
@@ -50,7 +50,7 @@ The selected groups form $x_{\mathrm{intra}}(e)\in\mathbb R^{d_{\mathrm{intra}}}
 \subsubsection{Resource Perspective}
 
 \begin{Definition}[Resource perspective]\label{def:resource-perspective}
-The resource perspective ($p=\mathrm{res}$) describes who performs activities and how work passes between resources. Its observation set $O_p$ consists of the feature windows of \Cref{def:feature-windows}, with $t_p(W)=b(W)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of measured assignment and handover patterns.
+The resource perspective ($p=\mathrm{res}$) uses the feature windows of \Cref{def:feature-windows} as its observations. Its state labels group these windows by which resources perform activities and how work passes between them.
 \end{Definition}
 
 Consecutive events of the same case can contribute a handover across feature-window boundaries.
@@ -82,7 +82,7 @@ Activity-resource shares can reveal a reassignment even when the total number of
 \subsubsection{Inter-Case Perspective}
 
 \begin{Definition}[Inter-case perspective]\label{def:inter-perspective}
-The inter-case perspective ($p=\mathrm{inter}$) describes workload and timing across cases, including case arrivals, completions, and the time between events. Its observation set $O_p$ consists of the feature windows of \Cref{def:feature-windows}, with $t_p(W)=b(W)$. An episode $[b,d]$ of \Cref{def:drift} marks a change from $\mathcal P_p^-$ to $\mathcal P_p^+$ in the distribution of these window measurements.
+The inter-case perspective ($p=\mathrm{inter}$) uses the feature windows of \Cref{def:feature-windows} as its observations. Its state labels group these windows by workload and timing across cases, such as arrivals, completions, and the time between events.
 \end{Definition}
 
 The distinction between case arrivals and completions helps separate changes in incoming demand from changes in how quickly work finishes.
@@ -138,21 +138,10 @@ The activity indicators can retain their original scale. PCA can compress relate
 
 \subsection{Learning States}\label{sec:approach-states}
 
-Clustering groups observations with similar vectors from \Cref{sec:approach-reduction}. Kairo fits one clustering model to the complete log for a given representation and set of clustering parameters. It uses the same fitted labels in every window so that their frequencies can be compared over time.
-
-\begin{Definition}[State model and trajectories]\label{def:state-model}
-The state model for perspective $p$ uses the observations and time anchors in \Cref{def:perspective} and the vectors $z_p(o)$ in \Cref{def:cluster-representation}.
-\begin{itemize}
-  \item \textbf{Labels and states.} The fitted model assigns a label $s_p(o)$ to $o\in O_p$ using $z_p(o)$. The observed label set is $S_p=\{s_p(o):o\in O_p\}$, giving $s_p\colon O_p\to S_p$. The state for $s\in S_p$ is $\{o\in O_p:s_p(o)=s\}\subseteq O_p$.
-  \item \textbf{Trajectory.} A trajectory is a sequence in $(O_p\times S_p)^*$ of pairs $(o,s_p(o))$. An intra-case trajectory follows the order of $\tau_{c_0}$, and resource and inter-case trajectories follow the order of $\sigma_p$.
-  \item \textbf{State visit.} A visit is a maximal contiguous subsequence of a trajectory with a common label. It begins at the time anchor $t_p(o)$ of its first observation $o$ and lasts until the next visit starts. The final visit ends at $f_{c_0}$ from \Cref{def:case-history} for an intra-case trajectory or at $d(W)$ for the last feature window $W$ otherwise.
-\end{itemize}
-\end{Definition}
-
-\Cref{def:clustering-rules} specifies how each model obtains the labels used in \Cref{def:state-model}.
+Kairo learns the labels of \Cref{def:state-model} by clustering similar vectors from \Cref{sec:approach-reduction}. For each perspective and configuration, it fits one model to all observations of the log. This gives a fixed label map for comparing state frequencies over time.
 
 \begin{Definition}[Clustering rules]\label{def:clustering-rules}
-Each clustering rule fits a model to the vectors of \Cref{def:cluster-representation} and supplies the labels $s_p(o)$ of \Cref{def:state-model}. The vector for observation $o$ is $z=z_p(o)\in\mathbb R^{d'_p}$.
+For perspective $p$ in \Cref{def:perspective}, the fitted rule assigns label $s_p(o)$ to each $o\in O_p$ using its vector $z=z_p(o)\in\mathbb R^{d'_p}$ from \Cref{def:cluster-representation}. Kairo uses the observed set $S_p=\{s_p(o):o\in O_p\}$ as the label domain for comparisons.
 \begin{itemize}
   \item \textbf{Distances.} For $v\in\mathbb R^{d'_p}$, the Euclidean distance is $d_{\mathrm E}(z,v)=\|z-v\|\in\mathbb R_{\geq0}$. For nonzero vectors the cosine distance is $d_{\mathrm C}(z,v)=1-\langle z,v\rangle/(\|z\|\|v\|)\in[0,2]$. With a zero vector, a cosine comparison between distinct entries gives one. An observation has distance zero to itself. The notation $d_{\mathrm{cl}}$ denotes the distance selected by the rule.
   \item \textbf{$k$-means.} The model fits $k\in\mathbb N$ centers $\mu_1,\ldots,\mu_k\in\mathbb R^{d'_p}$ with $k\leq|O_p|$ using Euclidean distance. The label $s_p(o)\in\{1,\ldots,k\}$ indexes a nearest center to $z_p(o)$. Fitting seeks a minimum of the objective below by alternating between assigning vectors and moving each occupied center to the mean of its assigned vectors~\cite{lloyd1982quantization}.
@@ -174,7 +163,7 @@ An analyst can interpret a state by examining the original feature values of its
 \Cref{def:cluster-diagnostics} gives the measures used to check how the model organizes observations.
 
 \begin{Definition}[State diagnostics]\label{def:cluster-diagnostics}
-The diagnostics use the labels and model parameters from \Cref{def:state-model,def:clustering-rules}. The silhouette and Calinski-Harabasz scores each use a set $B\subseteq O_p$ that excludes observations with the DBSCAN noise label. The silhouette may use a sample of the retained observations. The evaluated set has $n=|B|$ observations and $k_B=|S_B|$ labels, where $S_B=\{s_p(o):o\in B\}\subseteq S_p$. Both scores require $2\leq k_B<n$.
+The diagnostics use the vectors of \Cref{def:cluster-representation} and the fitted labels and model parameters of \Cref{def:clustering-rules}. The silhouette and Calinski-Harabasz scores each use a set $B\subseteq O_p$ that excludes observations with the DBSCAN noise label. The silhouette may use a sample of the retained observations. The evaluated set has $n=|B|$ observations and $k_B=|S_B|$ labels, where $S_B=\{s_p(o):o\in B\}\subseteq S_p$. Both scores require $2\leq k_B<n$.
 \begin{itemize}
   \item \textbf{SOM quantization error.} The mean of $d_{\mathrm{cl}}(z_p(o),\mu_{s_p(o)})$ over $o\in O_p$ is in $\mathbb R_{\geq0}$.
   \item \textbf{SOM occupancy entropy.} The fraction of $O_p$ assigned to cell $g\in G$ is $f_g\in[0,1]$. The normalized entropy $-\sum_{g:f_g>0}f_g\log f_g/\log|G|$ lies in $[0,1]$ for $|G|>1$. A single-cell grid has entropy zero.
@@ -195,7 +184,7 @@ These measures describe the fitted representation. \Cref{sec:assessment} evaluat
 After fitting, Kairo estimates state shares by counting labels in a second grid of calendar intervals called \emph{signal windows}. Wider windows can pool more observations at a coarser time resolution. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
 
 \begin{Definition}[Signal windows and state distributions]\label{def:state-distributions}
-For perspective $p$, the label set $S_p$ and map $s_p$ of \Cref{def:state-model} give the measurement rule $(O_p,S_p,s_p,t_p)$ of \Cref{def:perspective}. The behavior $\mathcal P_p(u)\in\mathcal D(S_p)$ for this rule is the distribution of state labels at anchor time $u$.
+Signal windows use the state-label measurement rule of \Cref{def:perspective}, with the fitted label map $s_p$ and domain $S_p$ of \Cref{def:clustering-rules} fixed across windows.
 \begin{itemize}
   \item \textbf{Signal windows.} The signal width is $\Delta\in\mathbb R_{>0}$. For feature windows in \Cref{def:feature-windows}, the signal grid uses the same alignment convention and $\Delta\geq\delta_p$. The grid formulas of \Cref{def:calendar-grid} use the earliest and latest observation anchors as the span endpoints. The sequence $(V_1,\ldots,V_m)\in\mathcal I^m$ contains the intervals with at least one anchor, in start-time order.
   \item \textbf{Empirical state distribution.} The window $V_j$ contains the observations $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}\subseteq O_p$ and has count $N_j=|O_{p,j}|\in\mathbb N$. The empirical distribution $P_j\in\mathcal D(S_p)$ estimates the label probabilities over $V_j$ through the state shares
@@ -209,7 +198,7 @@ For perspective $p$, the label set $S_p$ and map $s_p$ of \Cref{def:state-model}
 Each feature window contributes its state label at its start, even if it contains no events. In a log-relative analysis both grids start at the first event, so a signal width that is an integer multiple of the feature width places signal boundaries on feature boundaries. \Cref{sec:assessment-config} uses this nesting with calendar-aligned windows.
 
 \begin{Definition}[Reference distribution]\label{def:drift-reference}
-The reference distribution for comparison with $P_j$ draws on $P_1,\ldots,P_m\in\mathcal D(S_p)$ from \Cref{def:state-distributions}. The reference rule determines the index set $I_j\subseteq\{1,\ldots,m\}$.
+The reference distribution for comparison with $P_j$ draws on the empirical distributions $P_1,\ldots,P_m$ of \Cref{def:state-distributions}, all on the same label set $S_p$. The reference rule determines the index set $I_j\subseteq\{1,\ldots,m\}$.
 \begin{itemize}
   \item \textbf{Previous window.} When $j>1$, the set $I_j=\{j-1\}$ indexes the preceding populated window.
   \item \textbf{Recent windows.} The lookback $h\in\mathbb N$ is the number of preceding populated windows to average. When $j>h$, $I_j=\{j-h,\ldots,j-1\}$.
@@ -219,7 +208,7 @@ Whenever $I_j$ exists, the reference is the equal-weight mean $Q_j=|I_j|^{-1}\su
 \end{Definition}
 
 \begin{Definition}[Divergence and drift score]\label{def:drift-score}
-For the label set $S_p$ of \Cref{def:state-model}, each comparison is a map $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with inputs $P,Q\in\mathcal D(S_p)$.
+For the label set $S_p$ of \Cref{def:clustering-rules}, each comparison is a map $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with inputs $P,Q\in\mathcal D(S_p)$.
 \begin{itemize}
   \item \textbf{Smoothed Kullback-Leibler divergence.} The additive constant $\epsilon=10^{-9}$ keeps the natural logarithms finite, giving
   \[
