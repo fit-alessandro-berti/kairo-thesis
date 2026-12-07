@@ -15,8 +15,33 @@ With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the 
 Kairo learns each label map from the feature rows for its perspective (\Cref{sec:approach-states}).
 
 \begin{Definition}[Feature map]\label{def:feature-map}
-For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns one row $x_p(o)$ to each observation $o\in O_p$. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every row in the log.
+For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
 \end{Definition}
+
+Feature columns can measure counts, proportions, or durations. Scaling controls how much their numerical ranges affect clustering distances.
+
+\begin{Definition}[Scaling and projection]\label{def:cluster-representation}
+For perspective $p$, scaling and optional projection transform the feature vectors $x_p(o)$ of \Cref{def:feature-map} into the clustering vectors $z_p(o)$.
+\begin{itemize}
+  \item \textbf{Column scaling.} The value $x_{pi}(o)$ is coordinate $i$ of $x_p(o)$. For a selected column, standard score scaling uses the sample mean as offset $\mu_{pi}$ and the sample standard deviation as scale $\kappa_{pi}$. Min-max scaling uses the minimum as offset and the maximum minus the minimum as scale. These quantities use the column values across $O_p$. The scaled coordinate is
+  \[
+    \widetilde{x}_{pi}(o)=
+    \begin{cases}
+      (x_{pi}(o)-\mu_{pi})/\kappa_{pi} & \text{for }\kappa_{pi}\in\mathbb R_{>0},\\
+      0 & \text{for a zero or undefined scale}.
+    \end{cases}
+  \]
+  Excluded coordinates keep their original values, yielding $\widetilde{x}_p(o)\in\mathbb R^{d_p}$.
+  \item \textbf{Principal component projection.} With at least two observations, principal component analysis (PCA) uses the mean $\bar x_p$ and sample covariance of the scaled vectors (\Cref{sec:mathematical-notation}). For $\ell\in\mathbb N$ with $\ell\leq\min(d_p,|O_p|)$, the columns of $U_\ell\in\mathbb R^{d_p\times\ell}$ are the $\ell$ orthonormal eigenvectors with the largest eigenvalues, in decreasing order. The component coordinates are $z_p(o)=U_\ell^\top(\widetilde{x}_p(o)-\bar x_p)$. If PCA is skipped, $z_p(o)=\widetilde{x}_p(o)$. The output dimension $d'_p$ is $\ell$ with PCA and $d_p$ otherwise, giving $z_p\colon O_p\to\mathbb R^{d'_p}$.
+  \item \textbf{Projection diagnostics.} Write $\xi_1\geq\cdots\geq\xi_{d_p}\geq0$ for the covariance eigenvalues. When their sum is positive, the retained fraction of total variance is $\sum_{i=1}^{\ell}\xi_i/\sum_{i=1}^{d_p}\xi_i$. From the retained coordinates, the reconstruction in the scaled feature space is $\bar x_p+U_\ell z_p(o)$. The mean squared reconstruction error is
+  \[
+     \frac{1}{|O_p|}\sum_{o\in O_p}
+       \bigl\|\widetilde{x}_p(o)-\bar x_p-U_\ell z_p(o)\bigr\|^2.
+  \]
+\end{itemize}
+\end{Definition}
+
+Kairo retains available case identifiers and timestamps as metadata. Activity indicators can keep their original scale. PCA can combine related coordinates, such as activity presence and frequency~\cite{hotelling1933components}. Retained variance and reconstruction error help the analyst choose how many components to keep. A direction with low variance can still carry evidence of change.
 
 \begin{Definition}[Feature windows]\label{def:feature-windows}
 A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
@@ -109,36 +134,9 @@ A stalled case may have no events in the current feature window. For categorical
 
 \input{sections/perspective-examples}
 
-\subsection{Scaling and Reducing the Vectors}\label{sec:approach-reduction}
-
-Feature columns can measure counts, proportions, or durations. A column with a large numerical range can dominate clustering distances. \Cref{def:cluster-representation} specifies how Kairo rescales columns and optionally projects observations to fewer dimensions. Case identifiers and timestamps remain attached to each row as metadata.
-
-\begin{Definition}[Scaling and projection]\label{def:cluster-representation}
-For a perspective $p$, scaling and optional projection transform the rows of the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ from \Cref{def:feature-map} into the clustering vectors $z_p(o)$.
-\begin{itemize}
-  \item \textbf{Column scaling.} The value $x_{pi}(o)$ is coordinate $i$ of $x_p(o)$. A selected column has an offset $\mu_{pi}\in\mathbb R$ and a scale $\kappa_{pi}$ computed across $O_p$. Standard score scaling uses the mean and sample standard deviation. Min-max scaling uses the minimum and the maximum minus the minimum. The scaled coordinate is
-  \[
-    \widetilde{x}_{pi}(o)=
-    \begin{cases}
-      (x_{pi}(o)-\mu_{pi})/\kappa_{pi} & \text{for }\kappa_{pi}\in\mathbb R_{>0},\\
-      0 & \text{for a zero or undefined scale}.
-    \end{cases}
-  \]
-  Excluded coordinates retain their original values. The result is $\widetilde{x}_p(o)\in\mathbb R^{d_p}$.
-  \item \textbf{Principal component projection.} With at least two observations, principal component analysis (PCA) uses the sample covariance of the scaled vectors. The number of retained components is $\ell\in\mathbb N$, with $\ell\leq\min(d_p,|O_p|)$. The matrix $U_\ell\in\mathbb R^{d_p\times\ell}$ contains the leading orthonormal eigenvectors as columns in decreasing eigenvalue order, and $\overline{x}_p$ is the mean of the scaled vectors. With projection, $z_p(o)=U_\ell^\top(\widetilde{x}_p(o)-\overline{x}_p)\in\mathbb R^\ell$. Without projection, $z_p(o)=\widetilde{x}_p(o)\in\mathbb R^{d_p}$. The resulting dimension $d'_p$ gives the map $z_p\colon O_p\to\mathbb R^{d'_p}$.
-  \item \textbf{Projection diagnostics.} The covariance eigenvalues are $\xi_1,\ldots,\xi_{d_p}\in\mathbb R_{\geq0}$ in decreasing order. For positive total variance, the fraction retained is $\sum_{i=1}^{\ell}\xi_i/\sum_{i=1}^{d_p}\xi_i\in[0,1]$. The projection reconstructs a scaled vector as $\overline{x}_p+U_\ell z_p(o)$. Its mean squared reconstruction error is
-  \[
-     \frac{1}{|O_p|}\sum_{o\in O_p}
-       \bigl\|\widetilde{x}_p(o)-\overline{x}_p-U_\ell z_p(o)\bigr\|^2.
-  \]
-\end{itemize}
-\end{Definition}
-
-The activity indicators can retain their original scale. PCA can compress related coordinates, such as activity presence and frequency~\cite{hotelling1933components}. Retained variance and reconstruction error help the analyst choose the number of components. A discarded direction can still carry evidence of change.
-
 \subsection{Learning States}\label{sec:approach-states}
 
-Kairo learns the labels of \Cref{def:state-model} by clustering similar vectors from \Cref{sec:approach-reduction}. For each perspective and configuration, it fits one model to all observations of the log. This gives a fixed label map for comparing state frequencies over time.
+Kairo learns the labels of \Cref{def:state-model} by clustering similar vectors from \Cref{def:cluster-representation}. For each perspective and configuration, it fits one model to all observations of the log. This gives a fixed label map for comparing state frequencies over time.
 
 \begin{Definition}[Clustering rules]\label{def:clustering-rules}
 For perspective $p$ in \Cref{def:perspective}, the fitted rule assigns label $s_p(o)$ to each $o\in O_p$ using its vector $z=z_p(o)\in\mathbb R^{d'_p}$ from \Cref{def:cluster-representation}. Kairo uses the observed set $S_p=\{s_p(o):o\in O_p\}$ as the label domain for comparisons.

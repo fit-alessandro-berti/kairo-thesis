@@ -19,9 +19,21 @@ For $a,b\in\mathbb R$ with $a\leq b$, the open interval $(a,b)$, closed interval
 \]
 Window intervals take values in $\mathcal I=\{[a,b):a,b\in\mathbb R,\ a<b\}$.
 
-A map $f\colon X\to Y$ assigns a value $f(x)\in Y$ to each $x\in X$. The indicator $\mathbf{1}[B]\in\{0,1\}$ equals one when condition $B$ holds and zero otherwise. For real vectors, $\langle x,y\rangle$ is their inner product and $\|x\|=\sqrt{\langle x,x\rangle}$ is the Euclidean norm. The notation $\mathbb R^{m\times n}$ denotes real matrices with $m$ rows and $n$ columns, and $M^\top$ denotes the transpose of $M$.
+A map $f\colon X\to Y$ assigns a value $f(x)\in Y$ to each $x\in X$. The indicator $\mathbf{1}[B]\in\{0,1\}$ equals one when condition $B$ holds and zero otherwise.
 
 The set $\mathcal D(X)$ contains all probability distributions on $X$. For countable $X$, $P(x)\in[0,1]$ is the probability of $x$, with $\sum_{x\in X}P(x)=1$. For real-valued measurements, $P([a,b]\cap X)$ is the probability that a value falls in $[a,b]$.
+
+The notation $\mathbb R^{m\times n}$ denotes real matrices with $m$ rows and $n$ columns, and $M^\top$ denotes the transpose of $M$. A vector $x=(x_1,\ldots,x_d)^\top\in\mathbb R^d$ is written as a column. For vectors in $\mathbb R^d$, $\langle x,y\rangle=x^\top y$ is the inner product and $\|x\|=\sqrt{\langle x,x\rangle}$ is the Euclidean norm.
+
+For a sample $x^{(1)},\ldots,x^{(n)}\in\mathbb R^d$ with $n\geq1$, the mean vector is $\bar x=n^{-1}\sum_{j=1}^n x^{(j)}$. The centered vectors are $y^{(j)}=x^{(j)}-\bar x$. When $n\geq2$, the sample covariance matrix is
+\[
+  C_x=\frac{1}{n-1}\sum_{j=1}^n y^{(j)}(y^{(j)})^\top\in\mathbb R^{d\times d}.
+\]
+The diagonal entry $(C_x)_{ii}$ is the sample variance of coordinate $i$, and its square root is the sample standard deviation. An off-diagonal entry $(C_x)_{ij}$ is the sample covariance between coordinates $i$ and $j$.
+
+An eigenvector $u\ne0$ of $C_x$ satisfies $C_xu=\xi u$, where $\xi$ is its eigenvalue. A covariance matrix has an orthonormal basis of eigenvectors. Each has unit norm, and distinct basis vectors have inner product zero. The eigenvalue of a unit eigenvector is the sample variance along that direction, $u^\top C_xu$. The sum of all eigenvalues is the total sample variance.
+
+Let $U\in\mathbb R^{d\times\ell}$ have $\ell$ orthonormal columns. For $y\in\mathbb R^d$, $U^\top y\in\mathbb R^\ell$ gives the coordinates of $y$ along those columns. Multiplying by $U$ gives the orthogonal projection $UU^\top y$, the closest vector to $y$ that can be formed from those directions.
 
 \subsection{Events and Case Histories}
 
