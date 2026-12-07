@@ -5,34 +5,47 @@ The calculation for the log in \Cref{sec:approach-example} assumes that the fitt
 
 For the score in \Cref{def:state-signal}, we use total variation, half the sum of absolute differences between corresponding state shares. With two states, it equals the absolute difference between the current and reference shares of $\mathsf S$. \autoref{fig:approach-reference-distributions} compares the references for the 12:15 window, which has a share of 100\%. The previous window has 50\% in state $\mathsf S$. The recent mean averages the two earlier shares, giving 25\%. The whole-log mean averages all three shares, giving 50\%.
 
-\autoref{fig:approach-drift-scores} places each score at the start of its signal window. The previous-window reference gives 0.50 at 10:15 and 12:15 because the share increases by 50 percentage points at each step. The recent mean gives 0.75 at 12:15, the first window with two earlier windows to average. The whole-log mean gives 0.50, 0, and 0.50, since the middle window matches that mean. Missing points mark windows with too little history for the chosen reference.
+\autoref{fig:approach-drift-scores} places each bar at the start of its signal window. The previous-window reference gives 0.50 at 10:15 and 12:15 because the share increases by 50 percentage points at each step. The recent mean gives 0.75 at 12:15, the first window with two earlier windows to average. The whole-log mean gives 0.50, 0, and 0.50, since the middle window matches that mean. An empty slot marks a window with too little history for the chosen reference.
 
 The routing change starts at 11:15, within the two-hour window that starts at 10:15. The score for that window uses a label from each hour. \autoref{tab:example-resource} lets the manager trace the change back to the hour when Specialist begins resolving requests.
 
 \begin{figure*}[!t]
   \centering
   \input{figures/signal-windows}
-  \caption{Each signal window contains two hourly state labels. The middle window contains the hour before the routing change and the first hour under the new rule.}
+  \caption{Grouping the hourly state labels into two-hour signal windows.
+    The top row pairs the feature windows shown below. The dots mark the starts at which each hour contributes its state label.
+    $\mathsf R$ means Frontline resolves both requests, and $\mathsf S$ means Specialist resolves one.
+    The 10:15 signal window spans the 11:15 routing change and contains one hour under each rule.}
   \label{fig:approach-signal-windows}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/state-distributions}
-  \caption{Observed shares of the two states in the service-desk signal windows. The middle window has one label of each state.}
+  \caption{Observed state shares in the three service-desk signal windows.
+    Each hourly label accounts for half of its window's bar.
+    The windows starting at 08:15, 10:15, and 12:15 have zero, one, and two labels in state $\mathsf S$, respectively.
+    The percentages below the bars give the resulting share of hours in which Specialist resolves one of the two requests.}
   \label{fig:approach-state-distributions}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/reference-distributions}
-  \caption{Reference shares for scoring the signal window that starts at 12:15 ($V_{\mathrm C}$).}
+  \caption{Reference distributions for the signal window $V_{\mathrm C}$ starting at 12:15.
+    Both hours in the current window have state $\mathsf S$.
+    The three reference bars use the 10:15 distribution, the mean of the 08:15 and 10:15 distributions,
+    and the mean of all three distributions, including the current one.
+    The means weight windows equally. The resulting reference shares of $\mathsf S$ are 50\%, 25\%, and 50\%, respectively.}
   \label{fig:approach-reference-distributions}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \input{figures/drift-scores}
-  \caption{Total-variation scores plotted at signal window starts. Missing points indicate that the reference needs more history.}
+  \caption{Drift signals for three reference rules. At each signal window's start, the bar height gives the total-variation distance between the observed state shares and the shares in the panel's reference.
+    Empty slots indicate that the previous-window or recent-window rule lacks the required history of one or two populated windows, respectively.
+    The dot in the whole-log panel marks a score of zero at 10:15, where the observed shares equal the whole-log mean.
+    The 10:15 window spans the 11:15 routing change.}
   \label{fig:approach-drift-scores}
 \end{figure*}

@@ -1,10 +1,10 @@
 \section{Approach}\label{sec:approach}
 
-Kairo constructs feature matrices from the event log, scales and optionally reduces them, assigns states by clustering, and compares state distributions over time. \autoref{fig:approach-overview} shows how the stages connect.
+The approach derives state labels from features of the event log and compares state distributions over time. \autoref{fig:approach-overview} shows how the stages connect.
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-Kairo uses three perspectives on the same event log to describe case progress, resource use, and conditions across cases.
+A common observation and feature representation supports measurements of case progress, resource use, and conditions across cases. Each perspective specifies which behavior is measured and which observation unit receives a time anchor.
 
 \begin{Definition}[Perspective]\label{def:perspective}
 A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
@@ -12,13 +12,38 @@ A perspective $p$ on an event log $L$ specifies an aspect of behavior and the se
 With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
 \end{Definition}
 
-Kairo learns each label map from the feature rows for its perspective (\Cref{sec:approach-states}).
+A perspective fixes the observation unit for comparing periods. A feature map records the same numerical measurements for every observation.
 
 \begin{Definition}[Feature map]\label{def:feature-map}
 For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
 \end{Definition}
 
-Feature columns can measure counts, proportions, or durations. Kairo can rescale selected columns to control how much their ranges affect clustering. Optional principal component analysis (PCA) retains directions of greatest variance in the resulting vectors~\cite{hotelling1933components}. \Cref{sec:implementation-library} describes the available preprocessing settings.
+For example, a resource observation at the service desk can record the event counts for Frontline and Specialist and the share of requests resolved by Specialist. In \autoref{tab:feature-map-example}, the hour starting at 10:15 gives the feature row $(4,0,0)$ and the hour starting at 11:15 gives $(3,1,1/2)$. Each row retains its observation identity when it receives a state label.
+
+\begin{table*}[!b]
+  \caption{Feature table for four hourly resource observations from the service desk. Each row gives the window name, its start time as the anchor, and the three coordinates of $x_{\mathrm{res}}(W)^\top$ in order. The last coordinate is the fraction of Resolve events in that hour performed by Specialist.}
+  \label{tab:feature-map-example}
+  \centering
+  \small
+  \resizebox{\textwidth}{!}{%
+    \begin{tabularx}{\textwidth}{@{}ll*{3}{>{\centering\arraybackslash}X}@{}}
+      \toprule
+      \textbf{Window} & \textbf{Start} &
+      \textbf{Events by Frontline} & \textbf{Events by Specialist} &
+      \textbf{Share of resolutions by Specialist} \\
+      \midrule
+      $W_{\mathrm b}$ & 09:15 & 4 & 0 & 0 \\
+      $W_{\mathrm c}$ & 10:15 & 4 & 0 & 0 \\
+      $W_{\mathrm d}$ & 11:15 & 3 & 1 & $1/2$ \\
+      $W_{\mathrm e}$ & 12:15 & 3 & 1 & $1/2$ \\
+      \bottomrule
+    \end{tabularx}%
+  }
+\end{table*}
+
+Rescaling selected columns controls how much their numerical ranges affect clustering. Optional principal component analysis (PCA) retains directions of greatest variance in the resulting vectors~\cite{hotelling1933components}.
+
+Resource use and workload often depend on activity across several cases. Feature windows provide an observation unit for these measurements, with one row per time interval.
 
 \begin{Definition}[Feature windows]\label{def:feature-windows}
 A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
@@ -26,11 +51,17 @@ A feature window is a calendar interval used as one observation. For perspective
 For each window $W\in O_p$, $E_W$ contains the events whose timestamps fall in $W$. The time anchor is the start of the window, $t_p(W)=b(W)$. The trajectory of \Cref{def:state-model} labels all windows in $\sigma_p$, including those with no events. Its final visit ends at $d(W)$ for the last window $W$.
 \end{Definition}
 
+At the service desk, $[10{:}15,11{:}15)$ is one feature window for resource analysis. The four events in that hour produce one feature row with anchor 10:15. The next hour produces a second row with anchor 11:15. Each row can receive its own state label.
+
 \subsubsection{Intra-Case Perspective}
+
+The intra-case perspective captures the progress of a case at each event. This resolution makes it possible to measure how the activity history develops within the case.
 
 \begin{Definition}[Intra-case perspective]\label{def:intra-perspective}
 The intra-case perspective ($p=\mathrm{intra}$) describes the activity history and progress of a case at each event. Its sequence is $\sigma_p=\sigma(E)\in E^{|E|}$ from \Cref{def:ordered-log}, so $O_p=E$ and $t_p(e)=t(e)$. A trajectory for case $c_0$ labels the events of its trace $\tau_{c_0}$ in order. Its final visit ends at the case completion time $f_{c_0}$ (\Cref{def:case-history}).
 \end{Definition}
+
+The event sequence supplies the context for each activity. The intra-case features encode that context using the prefix through the current event.
 
 \begin{Definition}[Intra-case features]\label{def:intra-features}
 The features of event $e=e_{c_0,j}$ in \Cref{def:intra-perspective} use its case prefix $\pi(e)\in E^j$ from \Cref{def:case-history}. The count of activity $a^\star\in A$ in this prefix is $N_{a^\star}(e)=|\{v\in\operatorname{set}(\pi(e)):a(v)=a^\star\}|\in\mathbb N_0$.
@@ -49,13 +80,17 @@ The features of event $e=e_{c_0,j}$ in \Cref{def:intra-perspective} use its case
 The selected groups form $x_{\mathrm{intra}}(e)\in\mathbb R^{d_{\mathrm{intra}}}$.
 \end{Definition}
 
+Prefix features let the fitted states distinguish different case histories at the same activity. A trajectory shows how a case moves between those states as its events are recorded.
+
 \subsubsection{Resource Perspective}
+
+The resource perspective measures the distribution of work and handovers across resources in each feature window. Aggregating activity across cases can reveal a reallocation of work that affects many cases.
 
 \begin{Definition}[Resource perspective]\label{def:resource-perspective}
 The resource perspective ($p=\mathrm{res}$) uses the feature windows of \Cref{def:feature-windows} as its observations. Its state labels group these windows by which resources perform activities and how work passes between them.
 \end{Definition}
 
-Consecutive events of the same case can contribute a handover across feature-window boundaries.
+A handover can connect consecutive events that fall in different feature windows. Resource features therefore use both assignments in a window and predecessors in the corresponding case traces.
 
 \begin{Definition}[Resource features]\label{def:resource-features}
 For a window $W\in O_{\mathrm{res}}$ of \Cref{def:resource-perspective}, the set $E_W^{\mathrm{res}}=\{e\in E_W:r(e)\ne\bot\}\subseteq E_W$ contains the events with recorded resources. Of these, the events performed by $\rho\in R$ form $E_{W,\rho}=\{e\in E_W^{\mathrm{res}}:r(e)=\rho\}$. A handover occurs when an event $e$ and its predecessor $e^-$ from \Cref{def:case-history} have different recorded resources. The set of receiving events in $W$ is
@@ -83,11 +118,13 @@ Activity-resource shares can reveal a reassignment even when the total number of
 
 \subsubsection{Inter-Case Perspective}
 
+The inter-case perspective characterizes workload, timing, and case composition within each time period. Window-level summaries capture patterns across cases, such as a surge in arrivals.
+
 \begin{Definition}[Inter-case perspective]\label{def:inter-perspective}
 The inter-case perspective ($p=\mathrm{inter}$) uses the feature windows of \Cref{def:feature-windows} as its observations. Its state labels group these windows by workload and timing across cases, such as arrivals, completions, and the time between events.
 \end{Definition}
 
-The distinction between case arrivals and completions helps separate changes in incoming demand from changes in how quickly work finishes.
+Arrivals and completions measure incoming demand and throughput at the chosen resolution. The inter-case features quantify these counts along with timing and case composition so that periods can be compared on the same measurements.
 
 \begin{Definition}[Inter-case features]\label{def:inter-features}
 For a window $W\in O_{\mathrm{inter}}$ of \Cref{def:inter-perspective}, the events $E_W$ give the active cases $C_W=\{c(e):e\in E_W\}\subseteq C$. Case counts are in $\mathbb N_0$. Attribute features use selected numerical or categorical case attributes from \Cref{def:event-log}.
@@ -107,11 +144,13 @@ For a window $W\in O_{\mathrm{inter}}$ of \Cref{def:inter-perspective}, the even
 The selected groups form $x_{\mathrm{inter}}(W)\in\mathbb R^{d_{\mathrm{inter}}}$. Attribute summaries use the values recorded on individual events, so each case contributes once per event in the window.
 \end{Definition}
 
-A stalled case may have no events in the current feature window. For categorical shares, the denominator includes events whose category is missing.
+A stalled case can contribute to the stalled case count during a window with no events for that case. The denominators of categorical shares include events with a missing category. Together, the features support states that reflect patterns in workload, timing, or the case mix.
 
 \input{sections/perspective-examples}
 
 \subsection{Learning States}\label{sec:approach-states}
+
+Grouping feature rows yields a common set of states and a trajectory for each ordered sequence of observations. A fitted state model connects each observation to a group so that the same grouping applies throughout the log.
 
 \begin{Definition}[Fitted state model and trajectories]\label{def:fitted-state-model}
 For a perspective $p$, form the feature matrix from the rows $x_p(o)^\top$ in \Cref{def:feature-map}. Fit a grouping rule to all rows together after any chosen preprocessing. Let $\ell_o$ be the rule's label for the row of observation $o\in O_p$. The label map and its observed label set are
@@ -123,13 +162,13 @@ The label map $s_p\colon O_p\to S_p$ and the anchors $t_p$ of \Cref{def:perspect
 For a time-ordered sequence $(o_1,\ldots,o_m)\in O_p^m$, its trajectory is $((o_i,s_p(o_i)))_{i=1}^m$. Use a case trace for an intra-case trajectory (\Cref{def:intra-perspective}) and $\sigma_p$ for a feature-window trajectory (\Cref{def:feature-windows}). Maximal runs of a single label give the visits of \Cref{def:state-model}.
 \end{Definition}
 
-Kairo fits the grouping rule by clustering and uses the resulting label map across periods. The state counts include every assigned label, including noise when present.
+A clustering algorithm compares the numbers in the feature rows and puts similar rows together. Each group gets a label. An observation receives the label of the group containing its row. In \autoref{tab:feature-map-example}, the rows for 09:15 and 10:15 both have values $(4,0,0)$ and can form a group labeled $\mathsf R$. The rows for 11:15 and 12:15 both have values $(3,1,1/2)$ and can form a group labeled $\mathsf S$. The four hours then have labels $\mathsf R,\mathsf R,\mathsf S,\mathsf S$ in time order.
 
-The original features of a state's members and the trajectories of \Cref{def:state-model} help interpret the fit. \Cref{sec:implementation-library,sec:implementation-dashboard} describe the available methods and ways to inspect the fitted states.
+The approach fits the groups once using all rows for the perspective. Each label then refers to the same group throughout the log, so its share can be compared across periods. If the algorithm assigns a noise label, it is included in those shares. Looking at the feature rows in a group helps explain the behavior its label represents.
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-Kairo estimates the behavior $\mathcal P_p$ of \Cref{def:perspective} by grouping the fitted labels according to their observation anchors.
+State shares measured over time give a drift signal and a way to select intervals for inspection. Signal windows group the observations by their time anchors so that a state distribution can be estimated for each period.
 
 \begin{Definition}[Signal windows]\label{def:signal-windows}
 For a perspective $p$ with nonempty $O_p$, choose a width $\Delta_p\in\mathbb R_{>0}$. A signal window is a half-open interval in a calendar grid constructed by the boundary and indexing rules of \Cref{def:calendar-grid}, using $\Delta_p$ in place of $\delta$ and the earliest and latest anchors $t_p(o)$ in place of the earliest and latest event times. When $O_p$ consists of feature windows, the two grids use the same alignment convention and $\Delta_p\geq\delta_p$ (\Cref{def:feature-windows}).
@@ -137,7 +176,11 @@ For a perspective $p$ with nonempty $O_p$, choose a width $\Delta_p\in\mathbb R_
 A signal window is populated if it contains at least one observation anchor. List the populated windows as $V_1,\ldots,V_m$ in start-time order. For each $V_j$, let $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}$ be its observations and $N_j=|O_{p,j}|$ its count.
 \end{Definition}
 
-Each feature window contributes one label to the signal window that contains its start, including feature windows with no logged events.
+A feature window groups events to produce one feature row. After fitting, that row has one state label anchored at the start of the feature window, even if the window contains no logged events. A signal window collects labels whose anchors fall within its bounds and uses them to estimate state shares. In the intra-case perspective, the labels come directly from the individual events, with each label anchored at its event time.
+
+For example, the service-desk signal window $[10{:}15,12{:}15)$ collects the labels of the feature windows starting at 10:15 and 11:15. The first hour contributes one $\mathsf R$ label and the second contributes one $\mathsf S$ label. The feature width sets the period described by each row, and the signal width sets the period over which the labels are counted and compared.
+
+An empirical state distribution summarizes the labels observed in the current signal window. A reference distribution provides the baseline for comparison on the same set of labels.
 
 \begin{Definition}[Empirical and reference state distributions]\label{def:state-distributions}
 In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribution $P_j\in\mathcal D(S_p)$ gives the shares of the fitted state labels of \Cref{def:fitted-state-model}
@@ -148,9 +191,17 @@ In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribu
 A reference $Q_j\in\mathcal D(S_p)$ is a comparison distribution on the same labels. The previous-window rule uses $P_{j-1}$ for $j>1$. The recent-window rule uses the mean of $P_{j-h},\ldots,P_{j-1}$ for a chosen lookback $h\in\mathbb N$ and $j>h$. The whole-log rule uses the mean of $P_1,\ldots,P_m$, including $P_j$. Each mean gives equal weight to the distributions it averages. The first two rules require the stated history of populated windows.
 \end{Definition}
 
+In the service-desk example, the empirical shares in label order $(\mathsf R,\mathsf S)$ are $P_1=(1,0)$, $P_2=(1/2,1/2)$, and $P_3=(0,1)$. For the third window, the previous-window rule gives $Q_3=P_2=(1/2,1/2)$. The recent-window rule with $h=2$ averages $P_1$ and $P_2$ to give $Q_3=(3/4,1/4)$. Using a longer lookback can change the distance from the baseline while the current shares stay the same.
+
+A drift score reduces the difference between the current distribution and its reference to a single value. Ordering those comparisons by window start reveals how the difference changes over time.
+
 \begin{Definition}[Drift score and signal]\label{def:state-signal}
 Choose a comparison $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with $D(P,P)=0$ for every $P\in\mathcal D(S_p)$. With $P_j$ and an available reference $Q_j$ from \Cref{def:state-distributions}, the drift score is $\lambda_j=D(P_j,Q_j)$. The drift signal is the sequence of pairs $(b(V_j),\lambda_j)$ for the windows with a score, in start-time order.
 \end{Definition}
+
+With total variation, the difference between $P_3=(0,1)$ and the recent-window reference $Q_3=(3/4,1/4)$ gives $\lambda_3=0.75$. \autoref{fig:approach-drift-scores} shows how such scores form a signal when placed at their window starts. Scores that reach a chosen level can direct attention to periods with large differences from the reference.
+
+A threshold-based rule specifies the score at which a window warrants inspection for possible drift.
 
 \begin{Definition}[Threshold-based drift detection]\label{def:drift-threshold}
 Let $J$ index the windows with a finite score in the drift signal of \Cref{def:state-signal}. An analyst can set a threshold $\theta\in\mathbb R_{\geq0}$ directly or choose a level $q\in[0,1]$ and set $\theta$ to the $q$-quantile of all scores $(\lambda_j)_{j\in J}$. For $n=|J|>0$, sort the $n$ scores in ascending order, keeping repeated values. The quantile is the value at position $1+q(n-1)$, with linear interpolation between positions when needed.
@@ -158,19 +209,21 @@ Let $J$ index the windows with a finite score in the drift signal of \Cref{def:s
 A window $V_j$ is flagged as a candidate for drift if $j\in J$ and $\lambda_j\geq\theta$. With $J=\varnothing$, the quantile threshold is undefined and no windows are flagged.
 \end{Definition}
 
-\input{sections/signal-example}
+A flagged window gives a period to inspect using the observed state shares and the number of labels they summarize. Small samples can produce large differences through sampling variation, so the benchmark excludes windows with too few observations before forming alarms.
 
-A flagged window gives a period to inspect for drift in $\mathcal P_p$ (\Cref{sec:concept-drift}). Sampling variation can produce large differences when few observations contribute, so the benchmark screens low-support windows when turning scores into alarms (\Cref{sec:assessment-config}).
+\input{sections/signal-example}
 
 \subsection{Combining Drift Scores Across Perspectives}\label{sec:approach-combined}
 
-A change can affect several aspects of a process at once. In \Cref{sec:approach-example}, the routing change affects both who resolves requests and the time to resolution. A combined signal gives the analyst one timeline of scores for deciding which periods to inspect.
+A combined signal summarizes changes across several perspectives on one timeline. Aligning the intervals and rescaling the values makes the scores comparable.
 
 \begin{Definition}[Aligned and rescaled perspective scores]\label{def:aligned-drift-scores}
 Let $\Pi$ be a finite set of at least two perspectives on the same log. Choose one signal grid whose width and alignment satisfy \Cref{def:signal-windows} for every selected perspective. For a half-open interval $V$ on this grid, let $\lambda_p(V)$ denote the score of \Cref{def:state-signal} for perspective $p\in\Pi$ whenever a score exists for that interval. Given a fixed positive scale $a_p$, the rescaled score is $\widetilde\lambda_p(V)=\lambda_p(V)/a_p$.
 \end{Definition}
 
 When the grids differ, recompute the state shares and scores on a compatible shared grid from the fitted labels. Choose scales with the same interpretation across perspectives. If all use total variation, $a_p=1$ gives scores in $[0,1]$. Using each perspective's fixed positive alarm threshold for $a_p$ makes a rescaled score of one correspond to reaching that threshold.
+
+A weighted mean combines the scores on each shared interval and lets the analyst choose how much each perspective contributes.
 
 \begin{Definition}[Combined drift score and signal]\label{def:combined-drift-score}
 Choose fixed weights $w_p>0$ with $\sum_{p\in\Pi}w_p=1$. For each interval $V$ with a rescaled score from \Cref{def:aligned-drift-scores} in every selected perspective, define the combined drift score
@@ -180,4 +233,4 @@ Choose fixed weights $w_p>0$ with $\sum_{p\in\Pi}w_p=1$. For each interval $V$ w
 The combined signal is the sequence of pairs $(b(V),\Lambda(V))$ for these intervals, in start-time order.
 \end{Definition}
 
-Equal weights give the ordinary mean. If the rescaled resource and inter-case scores are $0.50$ and $0.30$, their equally weighted score is $0.40$. The individual terms show which perspective contributed most to the combined value. The assessment in \Cref{sec:assessment-config} evaluates individual perspective profiles.
+Equal weights give the ordinary mean. If the rescaled resource and inter-case scores are $0.50$ and $0.30$, their equally weighted score is $0.40$. The individual terms show which perspective contributed most to the combined value. The benchmark examines scores by perspective to show where each change is observable.

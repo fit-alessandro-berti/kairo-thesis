@@ -2,25 +2,25 @@
   kairo/base,
   x=1cm,
   y=1cm,
-  grid line/.style={draw=KairoLine, line width=0.45pt},
-  value line/.style={line width=0.91pt, line cap=round}
+  grid line/.style={draw=KairoLine, line width=0.45pt}
 ]
   \node[anchor=east, inner sep=0pt, text=KairoMuted] at (0.08,2.32)
     {Score};
-  \foreach \level/\tickLabel in {0.38/0,1.10/0.50,1.46/0.75} {
-    \node[anchor=east, inner sep=0pt, text=KairoMuted] at (0.08,\level) {\tickLabel};
+  \foreach \tickLabel in {0,0.25,0.50,0.75,1} {
+    \node[anchor=east, inner sep=0pt, text=KairoMuted]
+      at (0.08,{0.38+1.44*\tickLabel}) {\tickLabel};
   }
 
-  \foreach \fromX/\panelTitle/\ink in {
-    0.24/{Previous window}/KairoBlue,
-    4.65/{Recent mean}/KairoTeal,
-    9.06/{Whole-log mean}/KairoMuted%
+  \foreach \fromX/\panelTitle/\ink/\scores in {
+    0.24/{Previous window}/KairoBlue/{2.02/0.50,3.44/0.50},
+    4.65/{Recent mean}/KairoTeal/{3.44/0.75},
+    9.06/{Whole-log mean}/KairoMuted/{0.60/0.50,2.02/0,3.44/0.50}%
   } {
     \node[font=\footnotesize\bfseries, inner sep=0pt, text=\ink]
       at ({\fromX+2.02},2.32) {\panelTitle};
     \fill[KairoPaper] (\fromX,0.38) rectangle ++(4.04,1.63);
-    \foreach \level in {1.10,1.46}
-      \draw[grid line] (\fromX,\level) -- ++(4.04,0);
+    \foreach \level in {0.25,0.50,0.75,1}
+      \draw[grid line] (\fromX,{0.38+1.44*\level}) -- ++(4.04,0);
     \draw[KairoMuted, line width=0.5pt] (\fromX,0.38) -- ++(4.04,0);
     \foreach \offset/\windowstart in {0.60/08:15,2.02/10:15,3.44/12:15} {
       \draw[KairoMuted, line width=0.45pt]
@@ -28,13 +28,17 @@
       \node[anchor=north, text=KairoMuted, inner sep=0pt]
         at ({\fromX+\offset},0.25) {\windowstart};
     }
-  }
 
-  \draw[value line, KairoBlue] (2.26,1.10) -- (3.68,1.10);
-  \foreach \x in {2.26,3.68}
-    \fill[KairoBlue] (\x,1.10) circle[radius=2.0pt];
-  \fill[KairoTeal] (8.09,1.46) circle[radius=2.0pt];
-  \draw[value line, KairoMuted] (9.66,1.10) -- (11.08,0.38) -- (12.50,1.10);
-  \foreach \x/\y in {9.66/1.10,11.08/0.38,12.50/1.10}
-    \fill[KairoMuted] (\x,\y) circle[radius=2.0pt];
+    \foreach \offset/\score in \scores {
+      \pgfmathsetmacro{\barX}{\fromX+\offset}
+      \pgfmathsetmacro{\barTop}{0.38+1.44*\score}
+      \ifdim\score pt>0pt
+        \fill[\ink] ({\barX-0.30},0.38) rectangle ({\barX+0.30},\barTop);
+      \else
+        \fill[\ink] (\barX,0.38) circle[radius=2pt];
+      \fi
+      \node[anchor=south, inner sep=2pt, text=\ink]
+        at (\barX,\barTop) {\score};
+    }
+  }
 \end{tikzpicture}
