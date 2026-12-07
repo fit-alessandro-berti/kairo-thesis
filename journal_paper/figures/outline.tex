@@ -39,6 +39,9 @@
     \draw[KairoLine,line width=.4pt] (10.25,-.43) -- (13.04,-.43);
     \node[text=KairoInk] at (11.645,-.72) {Inspect scores and states};
   \end{tikzpicture}
-  \caption{Outline of the Kairo workflow. Each perspective describes a different aspect of the log and has its own state model and drift signal. PCA denotes principal component analysis.}
+  \caption{Workflow from a case-centric event log to drift scores.
+    The intra-case perspective uses one row per event to describe its case history. The resource perspective summarizes work assignments and handovers in each feature window. The inter-case perspective summarizes workload and timing across cases in each feature window.
+    After any scaling or principal component analysis (PCA), clustering groups similar rows within each perspective and assigns a state label to each group.
+    Each perspective produces a drift score by comparing the state shares in each signal window with a reference distribution. Analysts can inspect the states and observations behind a high score to understand what changed.}
   \label{fig:approach-overview}
 \end{figure*}
