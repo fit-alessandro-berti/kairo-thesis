@@ -2,15 +2,17 @@
 
 \subsection{Mathematical Notation}\label{sec:mathematical-notation}
 
-The notation provides a common way to describe event records, numerical features, and distributions that vary over time.
+Event fields are defined in \Cref{def:event-log}, trace order and history in \Cref{def:ordered-log,def:case-history}, and window contents in \Cref{def:calendar-grid}. Observation sets and feature windows are defined in \Cref{def:perspective,def:feature-windows}, and feature vectors in \Cref{def:feature-map}.
 
 The symbols $\mathbb R$ and $\mathbb Z$ denote the real numbers and integers, respectively. The positive integers form $\mathbb N=\{1,2,\ldots\}$, and the nonnegative integers form $\mathbb N_0=\{0,1,2,\ldots\}$. The subsets $\mathbb R_{\geq0}$ and $\mathbb R_{>0}$ contain the nonnegative and positive reals, respectively. For $x\in\mathbb R$, $\lfloor x\rfloor$ is the greatest integer at most $x$. The set $\Sigma$ contains the finite character strings used to represent identifiers and categorical values. The symbol $\bot$ denotes a missing field value and lies outside these domains.
 
-A set is an unordered collection of distinct elements. The expression $x\in X$ means that $x$ belongs to $X$, and $U\subseteq X$ means that every element of $U$ belongs to $X$. The set $\{x\in X:B(x)\}$ contains the elements satisfying condition $B(x)$. The notation $2^X$ denotes the set of all subsets of $X$, $\varnothing$ denotes the empty set, and $|U|\in\mathbb N_0$ gives the size of a finite set $U$. The product $X\times Y$ contains all pairs $(x,y)$ with $x\in X$ and $y\in Y$.
+A set is an unordered collection of distinct elements. Membership and nonmembership are written $x\in X$ and $x\notin X$, respectively. We write $x\ne y$ when the values differ. Inclusion $U\subseteq X$ means every member of $U$ belongs to $X$. The intersection $X\cap Y$ contains the elements common to both sets, and the union $X\cup Y$ contains the elements in at least one of the sets. The notation $2^X$ denotes all subsets of $X$, $\varnothing$ denotes the empty set, and $|U|\in\mathbb N_0$ gives the size of a finite set $U$. The product $X\times Y$ contains all pairs $(x,y)$ with $x\in X$ and $y\in Y$.
+
+The set $\{x\in X:B(x)\}$ contains the elements satisfying condition $B(x)$. Commas between conditions mean that all of them must hold. The expression $\exists\,x\in X$ with $B(x)$ means that at least one element of $X$ satisfies $B(x)$.
 
 For $m\in\mathbb N_0$, the set $X^m$ contains the sequences of length $m$ with entries in $X$. The set $X^*$ contains all finite sequences in $X$, including the empty sequence. A sequence $u=(u_1,\ldots,u_m)$ preserves order and repetitions. Its set of entries is $\operatorname{set}(u)=\{u_1,\ldots,u_m\}$. For $1\leq i\leq j\leq m$, the position window $u[i:j]=(u_i,\ldots,u_j)$ includes both endpoints.
 
-For $a,b\in\mathbb R$ with $a\leq b$, the open interval $(a,b)$, closed interval $[a,b]$, and half-open intervals $[a,b)$ and $(a,b]$ are
+A chain such as $a<u<b$ requires both $a<u$ and $u<b$. For $a,b\in\mathbb R$ with $a\leq b$, the open interval $(a,b)$, closed interval $[a,b]$, and half-open intervals $[a,b)$ and $(a,b]$ are
 \[
   \begin{aligned}
     (a,b) &= \{u\in\mathbb R:a<u<b\},  & [a,b] &= \{u\in\mathbb R:a\leq u\leq b\},\\
@@ -20,6 +22,10 @@ For $a,b\in\mathbb R$ with $a\leq b$, the open interval $(a,b)$, closed interval
 Window intervals take values in $\mathcal I=\{[a,b):a,b\in\mathbb R,\ a<b\}$.
 
 A map $f\colon X\to Y$ assigns a value $f(x)\in Y$ to each $x\in X$. The indicator $\mathbf{1}[B]\in\{0,1\}$ equals one when condition $B$ holds and zero otherwise.
+
+The set $\{f(x):x\in X,\ B(x)\}$ collects the distinct values of $f(x)$ for inputs satisfying $B(x)$. The list $(f(x):x\in X,\ B(x))$ keeps one entry per qualifying input, including repeated values.
+
+For a finite set $U$, $\sum_{x\in U} f(x)$ adds one term $f(x)$ for each $x\in U$. The sum $\sum_{i=1}^{n} x_i$ adds the entries $x_1,\ldots,x_n$. We write ratios as $a/b$ or $\frac{a}{b}$.
 
 The set $\mathcal D(X)$ contains all probability distributions on $X$. For countable $X$, $P(x)\in[0,1]$ is the probability of $x$, with $\sum_{x\in X}P(x)=1$. For real-valued measurements, $P([a,b]\cap X)$ is the probability that a value falls in $[a,b]$.
 
