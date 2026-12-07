@@ -152,9 +152,15 @@ A reference $Q_j\in\mathcal D(S_p)$ is a comparison distribution on the same lab
 Choose a comparison $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with $D(P,P)=0$ for every $P\in\mathcal D(S_p)$. With $P_j$ and an available reference $Q_j$ from \Cref{def:state-distributions}, the drift score is $\lambda_j=D(P_j,Q_j)$. The drift signal is the sequence of pairs $(b(V_j),\lambda_j)$ for the windows with a score, in start-time order.
 \end{Definition}
 
+\begin{Definition}[Threshold-based drift detection]\label{def:drift-threshold}
+Let $J$ index the windows with a finite score in the drift signal of \Cref{def:state-signal}. An analyst can set a threshold $\theta\in\mathbb R_{\geq0}$ directly or choose a level $q\in[0,1]$ and set $\theta$ to the $q$-quantile of all scores $(\lambda_j)_{j\in J}$. For $n=|J|>0$, sort the $n$ scores in ascending order, keeping repeated values. The quantile is the value at position $1+q(n-1)$, with linear interpolation between positions when needed.
+
+A window $V_j$ is flagged as a candidate for drift if $j\in J$ and $\lambda_j\geq\theta$. With $J=\varnothing$, the quantile threshold is undefined and no windows are flagged.
+\end{Definition}
+
 \input{sections/signal-example}
 
-A high score marks a period to inspect for drift in $\mathcal P_p$ (\Cref{sec:concept-drift}). Sampling variation can produce large differences when few observations contribute, so the benchmark screens low-support windows when turning scores into alarms (\Cref{sec:assessment-config}).
+A flagged window gives a period to inspect for drift in $\mathcal P_p$ (\Cref{sec:concept-drift}). Sampling variation can produce large differences when few observations contribute, so the benchmark screens low-support windows when turning scores into alarms (\Cref{sec:assessment-config}).
 
 \subsection{Combining Drift Scores Across Perspectives}\label{sec:approach-combined}
 

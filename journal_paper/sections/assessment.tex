@@ -102,7 +102,7 @@ The previous-window profile used the base signal width and Jensen-Shannon diverg
 \begin{Definition}[Retrospective alarm rule]\label{def:assessment-alarms}
 For one log and Kairo profile, use the windows $V_j$, counts $N_j$, and scores $\lambda_j$ from \Cref{def:signal-windows,def:state-signal}. Let $t_{\min}$ and $t_{\max}$ be the first and last completion times. A window is eligible if it has a finite score, $V_j\subseteq[t_{\min},t_{\max})$, and $N_j\geq\frac14\operatorname{median}(N_1,\ldots,N_m)$.
 
-With eligible scores, the threshold $\theta$ is the greater of $10^{-12}$ and the profile's percentile of those scores, computed by linear interpolation. Each maximal run of eligible windows with touching boundaries and scores at least $\theta$ yields one alarm at $\hat t=b(V_j)$, where $V_j$ is the first window in the run. With no eligible windows, the rule yields no alarms.
+Apply \Cref{def:drift-threshold} to the signal restricted to eligible windows. With eligible scores, the threshold $\theta$ is their quantile at the profile's chosen level, with a floor of $10^{-12}$. Each maximal run of flagged windows with touching boundaries yields one alarm at $\hat t=b(V_j)$, where $V_j$ is the first window in the run. With no eligible windows, the rule yields no alarms.
 \end{Definition}
 
 The benchmark records the last completion as the confirmation time because fitting and threshold selection use the full log.
