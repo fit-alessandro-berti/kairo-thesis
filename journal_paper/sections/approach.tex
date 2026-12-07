@@ -189,7 +189,12 @@ In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribu
   P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
   \qquad s\in S_p .
 \]
-A reference $Q_j\in\mathcal D(S_p)$ is a comparison distribution on the same labels. The previous-window rule uses $P_{j-1}$ for $j>1$. The recent-window rule uses the mean of $P_{j-h},\ldots,P_{j-1}$ for a chosen lookback $h\in\mathbb N$ and $j>h$. The whole-log rule uses the mean of $P_1,\ldots,P_m$, including $P_j$. Each mean gives equal weight to the distributions it averages. The first two rules require the stated history of populated windows.
+The reference $Q_j\in\mathcal D(S_p)$ gives baseline shares. Each mean weights its windows equally.
+\begin{itemize}
+  \item \textbf{Previous-window rule.} For $j>1$, use $P_{j-1}$ from the preceding populated window.
+  \item \textbf{Recent-window rule.} For a lookback $h\in\mathbb N$ and $j>h$, average $P_{j-h},\ldots,P_{j-1}$.
+  \item \textbf{Whole-log rule.} Average $P_1,\ldots,P_m$, including $P_j$.
+\end{itemize}
 \end{Definition}
 
 Applying \autoref{def:state-distributions} to the service-desk labels gives empirical shares $P_1=(1,0)$, $P_2=(1/2,1/2)$, and $P_3=(0,1)$ in label order $(\mathsf R,\mathsf S)$. For the third window, the previous-window rule gives $Q_3=P_2=(1/2,1/2)$. The recent-window rule with $h=2$ averages $P_1$ and $P_2$ to give $Q_3=(3/4,1/4)$. Using a longer lookback can change the distance from the baseline while the current shares stay the same.
