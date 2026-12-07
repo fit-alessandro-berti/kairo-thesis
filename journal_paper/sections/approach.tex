@@ -26,13 +26,17 @@ The approach builds features (\Cref{sec:approach-features}) and learns states (\
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-A feature window sets the time interval for one observation (\Cref{def:feature-windows}). A feature map computes the measurements for an event or a window (\Cref{def:feature-map}).
+To compare observations within a perspective, we measure the same quantities for each. A feature map (\autoref{def:feature-map}) specifies how to do so.
 
 \begin{Definition}[Feature map]\label{def:feature-map}
 For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
 \end{Definition}
 
-In \Cref{tab:feature-map-example}, the feature window $[11{:}15,12{:}15)$ supplies one observation. The resource feature map counts Frontline and Specialist events separately and computes the share of Resolve events performed by Specialist, giving the row $(3,1,1/2)$. Applying the same map to the preceding window gives $(4,0,0)$. A feature map that measured only the total number of events would give both hours the same value of $4$.
+The feature map in \autoref{def:feature-map} takes one observation as input and returns a vector of measurements. These can describe an event in the context of its case history (\autoref{def:intra-features}) or summarize behavior across cases over a time interval. Each vector forms one row of the feature table (\autoref{tab:feature-map-example}).
+
+The choice of measurements determines which differences the rows capture. Observations that agree on every selected quantity produce equal rows, and adding a measurement can make a further distinction possible. Each row stays associated with its observation and time anchor, so distinct observations can appear at their own times in the trajectory even when their measurements coincide (\autoref{def:fitted-state-model}).
+
+To follow behavior across cases over time, we need observations that cover comparable periods. Feature windows (\autoref{def:feature-windows}) give each observation the same duration and group events by timestamp. This lets us measure how workload or resource use varies from one period to the next.
 
 \begin{Definition}[Feature windows]\label{def:feature-windows}
 A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
@@ -40,7 +44,9 @@ A feature window is a calendar interval used as one observation. For perspective
 For each window $W\in O_p$, $E_W$ contains the events whose timestamps fall in $W$, and the time anchor is its start, $t_p(W)=b(W)$. Applying the feature map of \Cref{def:feature-map} to $W$ gives one row $x_p(W)^\top$. The trajectory of \Cref{def:state-model} labels all windows in $\sigma_p$, including those with no events. Its final visit ends at $d(W)$ for the last window $W$.
 \end{Definition}
 
-A wider feature window changes the time scale of the observation. In the example, the two-hour window $[10{:}15,12{:}15)$ covers the events from both hours. The same resource feature map gives one row $(7,1,1/4)$ anchored at 10:15. The last entry uses all four Resolve events in that interval, one of which Specialist performs.
+Under \autoref{def:feature-windows}, a window's bounds determine which events fall in the observation, and its start gives the time anchor. Keeping empty windows preserves a regular time grid for the trajectory. The feature map (\autoref{def:feature-map}) takes the window as its input and computes the measurements for that period.
+
+Window width controls the time scale of the observations. A wider window can group activity that would fall into several shorter windows. We can apply the same measurement rules at either scale. Changing the map on a fixed grid changes what is measured in each period.
 
 Rescaling selected columns controls how much their numerical ranges affect clustering. Optional principal component analysis (PCA) retains directions of greatest variance in the resulting vectors~\cite{hotelling1933components}.
 
