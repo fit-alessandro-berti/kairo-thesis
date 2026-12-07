@@ -26,15 +26,7 @@ The approach builds features (\Cref{sec:approach-features}) and learns states (\
 
 \subsection{Representing Process Behavior}\label{sec:approach-features}
 
-The three perspectives describe case progress, resource use, and conditions across cases. Each specifies an observation unit and its time anchor (\autoref{def:perspective}).
-
-\begin{Definition}[Perspective]\label{def:perspective}
-A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
-
-With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
-\end{Definition}
-
-A perspective fixes the observation unit (\autoref{def:perspective}). A feature map (\autoref{def:feature-map}) supplies the same measurements for each row, as in \autoref{tab:feature-map-example}.
+Kairo uses separate perspectives for case progress, resource use, and conditions across cases (\autoref{def:perspective}). \autoref{def:feature-map} shows how we form the rows in \autoref{tab:feature-map-example}.
 
 \begin{Definition}[Feature map]\label{def:feature-map}
 For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
