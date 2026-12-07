@@ -29,7 +29,7 @@ For scalar observations $x_1,\ldots,x_n$ with $n\geq1$, the sample mean is $\bar
 
 \subsection{Events and Case Histories}
 
-Individual event records and their order provide the history of each case. A case is an instance of a process, such as a request handled by a service team. A case-centric event log records which case each event belongs to, which activity occurred, and when it occurred.
+Individual event records and their order provide the history of each case. A case is an instance of a process, such as a request handled by a service team. A case-centric event log (\autoref{def:event-log}) records which case each event belongs to, which activity occurred, and when it occurred.
 
 \begin{Definition}[Case-centric event log]\label{def:event-log}
 A case-centric event log $L$ consists of a finite, nonempty set $E\subseteq\Sigma$ of event identities and the following maps, using the domains of \Cref{sec:mathematical-notation}.
@@ -41,7 +41,7 @@ A case-centric event log $L$ consists of a finite, nonempty set $E\subseteq\Sigm
 \end{itemize}
 \end{Definition}
 
-Distinct event identities preserve separate records even when their recorded fields coincide. Ordered event sequences recover each case from a log in which the events of several cases may be interleaved.
+The distinct event identities in \autoref{def:event-log} preserve separate records even when their fields coincide. Ordered event sequences (\autoref{def:ordered-log}) recover each case from a log in which the events of several cases may be interleaved.
 
 \begin{Definition}[Ordered event sequences]\label{def:ordered-log}
 The sequences below refer to an event log $L$ as in \Cref{def:event-log}.
@@ -51,7 +51,7 @@ The sequences below refer to an event log $L$ as in \Cref{def:event-log}.
 \end{itemize}
 \end{Definition}
 
-The ordering rule gives each event a definite position in its trace, including when timestamps coincide. Case history and control flow use those positions to describe what precedes and follows each event within its case.
+The ordering rule in \autoref{def:ordered-log} gives each event a definite position in its trace, including when timestamps coincide. Case history and control flow (\autoref{def:case-history}) use those positions to describe what precedes and follows each event within its case.
 
 \begin{Definition}[Case history and control flow]\label{def:case-history}
 An event $e=e_{c_0,j}$ occupies position $j$ in the trace $\tau_{c_0}$ of case $c_0\in C$ from \Cref{def:ordered-log}.
@@ -62,11 +62,11 @@ An event $e=e_{c_0,j}$ occupies position $j$ in the trace $\tau_{c_0}$ of case $
 \end{itemize}
 \end{Definition}
 
-Prefixes support measurements of case progress, and consecutive event pairs reveal which activities follow one another. The interpretation of the within-case gap depends on whether the timestamps mark activity starts or completions.
+The prefixes in \autoref{def:case-history} support measurements of case progress, and consecutive event pairs reveal which activities follow one another. The interpretation of the within-case gap depends on whether the timestamps mark activity starts or completions.
 
 \subsection{Calendar Windows in an Event Log}\label{sec:calendar-windows}
 
-Calendar windows provide a time grid for summarizing event activity at a chosen resolution. Boundary rules ensure that each event contributes to exactly one interval. A window may include events from several cases, and a single case may span several windows.
+Calendar windows provide a time grid for summarizing event activity at a chosen resolution. The boundary rules in \autoref{def:calendar-grid} ensure that each event contributes to exactly one interval. A window may include events from several cases, and a single case may span several windows.
 
 \begin{Definition}[Calendar windows of an event log]\label{def:calendar-grid}
 The calendar windows of a case-centric event log $L$ have width $\delta\in\mathbb R_{>0}$ and cover its event timestamps. The earliest and latest timestamps in $L$ are $t_{\min}=\min_{e\in E}t(e)$ and $t_{\max}=\max_{e\in E}t(e)$, using $E$ and $t$ from \Cref{def:event-log}.
@@ -85,11 +85,11 @@ The calendar windows of a case-centric event log $L$ have width $\delta\in\mathb
 \end{itemize}
 \end{Definition}
 
-An event on a boundary belongs to the window starting at that time. The full sequence supports comparisons of event or case counts across equal periods, including periods with no recorded activity. For example, suppose a log records two events for one case at 09:15 and 11:15. With one-hour log-relative windows, the windows starting at 09:15 and 11:15 each contain one event. The window starting at 10:15 is empty.
+Under \autoref{def:calendar-grid}, a boundary event belongs to the window starting at that time. Equal-duration windows support comparisons of event or case counts, including in empty intervals. Suppose a log records just two events for one case at 09:15 and 11:15. With one-hour log-relative windows, the 09:15 and 11:15 windows each contain one event, and the 10:15 window is empty.
 
 \subsection{Process Behavior and Concept Drift}\label{sec:concept-drift}
 
-A fixed measurement rule makes it possible to define changes in process behavior and describe their duration. To compare behavior across periods, the rule specifies what constitutes one observation, what value it contributes, and when that value is measured.
+A fixed measurement rule makes it possible to define changes in process behavior and describe their duration. To compare periods, \autoref{def:process-behavior} fixes what each observation represents, what value it contributes, and when it is measured.
 
 \begin{Definition}[Process behavior]\label{def:process-behavior}
 A measurement rule for an event log $L$ is a tuple $(O,X,v,T)$. The set $O$ contains selected observations of one kind from $L$, and $X$ is the set of possible measurement values. The maps $v\colon O\to X$ and $T\colon O\to\mathbb R$ give each $o\in O$ its value $v(o)$ and anchor time $T(o)$. The examples use notation from Definitions \labelcref{def:event-log}, \labelcref{def:ordered-log}, \labelcref{def:case-history}, and \labelcref{def:calendar-grid}.
@@ -104,9 +104,9 @@ A measurement rule for an event log $L$ is a tuple $(O,X,v,T)$. The set $O$ cont
 Process behavior for a fixed rule is the map $\mathcal P\colon\mathbb R\to\mathcal D(X)$, with $\mathcal D(X)$ the set of probability distributions on $X$ (\Cref{sec:mathematical-notation}). For an observation the process could generate at anchor time $u$, $\mathcal P(u)$ gives the probabilities of measured outcomes. Pooling the observed pairs $(T(o),v(o))$ within an interval gives an empirical estimate for that period.
 \end{Definition}
 
-Resource assignment at activity $a^\star\in A$ uses $O=\{e\in E:a(e)=a^\star,\ r(e)\ne\bot\}$, $X=\Sigma$, $v(e)=r(e)$, and $T(e)=t(e)$. The chance of assignment to resource $\rho$ at time $u$ is $\mathcal P(u)(\rho)$. Seven assignments to $\rho$ among ten eligible events in a window give the observed share $7/10$, an estimate for that period.
+For resource assignment at activity $a^\star\in A$, the measurement rule of \autoref{def:process-behavior} uses $O=\{e\in E:a(e)=a^\star,\ r(e)\ne\bot\}$, $X=\Sigma$, $v(e)=r(e)$, and $T(e)=t(e)$. The chance of assignment to resource $\rho$ at time $u$ is $\mathcal P(u)(\rho)$. Seven assignments to $\rho$ among ten eligible events in a window give the observed share $7/10$, an estimate for that period.
 
-When observations have several measurements, a state model can group them into recurring patterns. A trajectory preserves the order of the resulting labels so that successive observations with the same label can be treated as one visit.
+When observations have several measurements, the state model in \autoref{def:state-model} can group them into recurring patterns. A trajectory preserves the order of the resulting labels so that successive observations with the same label can be treated as one visit.
 
 \begin{Definition}[State model and trajectories]\label{def:state-model}
 A state model uses the observation set $O$ and time-anchor map $T$ of \Cref{def:process-behavior}.
@@ -118,9 +118,9 @@ A state model uses the observation set $O$ and time-anchor map $T$ of \Cref{def:
 Using the labels as measured values gives the rule $(O,S,s,T)$ of \Cref{def:process-behavior}. Its behavior $\mathcal P(u)\in\mathcal D(S)$ gives the probabilities of the labels at anchor time $u$.
 \end{Definition}
 
-For example, suppose observations at 09:00, 09:10, and 09:20 receive labels $\mathsf A,\mathsf A,\mathsf B$ and the trajectory ends at 09:30. The two consecutive $\mathsf A$ observations form one visit from 09:00 to 09:20. The $\mathsf B$ visit runs from 09:20 to 09:30. Visits show how long a trajectory stays in each state, while label shares summarize how often each state occurs among the observations in a period.
+For example, suppose observations at 09:00, 09:10, and 09:20 receive labels $\mathsf A,\mathsf A,\mathsf B$ and the trajectory ends at 09:30. Under \autoref{def:state-model}, the two consecutive $\mathsf A$ observations form one visit from 09:00 to 09:20. The $\mathsf B$ visit runs from 09:20 to 09:30. Visits show how long a trajectory stays in each state, while label shares summarize how often each state occurs among the observations in a period.
 
-Concept drift concerns a change in the probabilities of measured outcomes, such as the probabilities of the states. The bounds of a drift episode record when that transition begins and ends.
+Concept drift concerns a change in the probabilities of measured outcomes, such as the probabilities of the states. The bounds of a drift episode in \autoref{def:drift} record when that transition begins and ends.
 
 \begin{Definition}[Concept drift and temporal episodes]\label{def:drift}
 For a fixed measurement rule with value domain $X$ as in \Cref{def:process-behavior}, a concept drift is a transition of $\mathcal P(u)$ from a pre-drift distribution $\mathcal P^-$ to a distinct post-drift distribution $\mathcal P^+$, both in $\mathcal D(X)$. For the rule in \Cref{def:state-model}, $X=S$ and the drift changes the probabilities of the same labels across periods.
@@ -133,4 +133,4 @@ The onset time $b$ is when the transition begins, and the completion time $d$ is
 \end{itemize}
 \end{Definition}
 
-Suppose the probability that a specialist resolves a request jumps from zero to one half at 11:15. The sudden drift has episode $[11{:}15,11{:}15]$. A gradual rise over the hour beginning at 11:15 has episode $[11{:}15,12{:}15]$. These bounds allow an estimated change time to be compared with the interval in which the transition occurred.
+Suppose the probability that a specialist resolves a request jumps from zero to one half at 11:15. Under \autoref{def:drift}, the sudden drift has episode $[11{:}15,11{:}15]$. A gradual rise over the hour beginning at 11:15 has episode $[11{:}15,12{:}15]$. These bounds allow an estimated change time to be compared with the interval in which the transition occurred.
