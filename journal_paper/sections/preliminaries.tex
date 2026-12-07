@@ -133,12 +133,14 @@ A \emph{drift episode} is one occurrence of this transition. Its timing is the c
 \end{itemize}
 \end{Definition}
 
-Suppose the probability that a specialist resolves a request jumps from zero to one half at 11:15. Under \autoref{def:drift}, the sudden drift has episode $[11{:}15,11{:}15]$. A gradual rise over the hour beginning at 11:15 has episode $[11{:}15,12{:}15]$. These bounds allow an estimated change time to be compared with the interval in which the transition occurred.
+At 11:15, a jump in the chance of specialist resolution from zero to one half gives the episode $[11{:}15,11{:}15]$. A gradual rise over the next hour gives $[11{:}15,12{:}15]$ (\autoref{def:drift}).
 
-The same event log can describe both activity order and resource assignment.
+The same event log can describe activity order and how teams share the work. The aspect of interest guides the choice of observations and time anchors (\autoref{def:perspective}).
 
 \begin{Definition}[Perspective]\label{def:perspective}
 A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
 
 With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
 \end{Definition}
+
+At the service desk, intra-case observations are events anchored at their timestamps. Resource observations are hours anchored at their start (\Cref{sec:approach-example}).
