@@ -18,30 +18,7 @@ Kairo learns each label map from the feature rows for its perspective (\Cref{sec
 For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
 \end{Definition}
 
-Feature columns can measure counts, proportions, or durations. Scaling controls how much their numerical ranges affect clustering distances.
-
-\begin{Definition}[Scaling and projection]\label{def:cluster-representation}
-For perspective $p$, scaling and optional projection transform the feature vectors $x_p(o)$ of \Cref{def:feature-map} into the clustering vectors $z_p(o)$.
-\begin{itemize}
-  \item \textbf{Column scaling.} The value $x_{pi}(o)$ is coordinate $i$ of $x_p(o)$. For a selected column, standard score scaling uses the sample mean as offset $\mu_{pi}$ and the sample standard deviation as scale $\kappa_{pi}$. Min-max scaling uses the minimum as offset and the maximum minus the minimum as scale. These quantities use the column values across $O_p$. The scaled coordinate is
-  \[
-    \widetilde{x}_{pi}(o)=
-    \begin{cases}
-      (x_{pi}(o)-\mu_{pi})/\kappa_{pi} & \text{for }\kappa_{pi}\in\mathbb R_{>0},\\
-      0 & \text{for a zero or undefined scale}.
-    \end{cases}
-  \]
-  Excluded coordinates keep their original values, yielding $\widetilde{x}_p(o)\in\mathbb R^{d_p}$.
-  \item \textbf{Principal component projection.} With at least two observations, principal component analysis (PCA) uses the mean $\bar x_p$ and sample covariance of the scaled vectors (\Cref{sec:mathematical-notation}). For $\ell\in\mathbb N$ with $\ell\leq\min(d_p,|O_p|)$, the columns of $U_\ell\in\mathbb R^{d_p\times\ell}$ are the $\ell$ orthonormal eigenvectors with the largest eigenvalues, in decreasing order. The component coordinates are $z_p(o)=U_\ell^\top(\widetilde{x}_p(o)-\bar x_p)$. If PCA is skipped, $z_p(o)=\widetilde{x}_p(o)$. The output dimension $d'_p$ is $\ell$ with PCA and $d_p$ otherwise, giving $z_p\colon O_p\to\mathbb R^{d'_p}$.
-  \item \textbf{Projection diagnostics.} Write $\xi_1\geq\cdots\geq\xi_{d_p}\geq0$ for the covariance eigenvalues. When their sum is positive, the retained fraction of total variance is $\sum_{i=1}^{\ell}\xi_i/\sum_{i=1}^{d_p}\xi_i$. From the retained coordinates, the reconstruction in the scaled feature space is $\bar x_p+U_\ell z_p(o)$. The mean squared reconstruction error is
-  \[
-     \frac{1}{|O_p|}\sum_{o\in O_p}
-       \bigl\|\widetilde{x}_p(o)-\bar x_p-U_\ell z_p(o)\bigr\|^2.
-  \]
-\end{itemize}
-\end{Definition}
-
-Kairo retains available case identifiers and timestamps as metadata. Activity indicators can keep their original scale. PCA can combine related coordinates, such as activity presence and frequency~\cite{hotelling1933components}. Retained variance and reconstruction error help the analyst choose how many components to keep. A direction with low variance can still carry evidence of change.
+Feature columns can measure counts, proportions, or durations. Kairo can rescale selected columns to control how much their ranges affect clustering. Optional principal component analysis (PCA) retains directions of greatest variance in the resulting vectors~\cite{hotelling1933components}. \Cref{sec:implementation-library} describes the available preprocessing settings.
 
 \begin{Definition}[Feature windows]\label{def:feature-windows}
 A feature window is a calendar interval used as one observation. For perspective $p$, the width $\delta_p\in\mathbb R_{>0}$ gives the duration of each window. A log-relative grid starts at the earliest event time. A calendar-aligned grid starts at the beginning of the reporting period containing that time (\Cref{def:calendar-grid}). The windows in start-time order form $\sigma_p=\mathcal W_{\delta_p}[L]$.
@@ -136,97 +113,25 @@ A stalled case may have no events in the current feature window. For categorical
 
 \subsection{Learning States}\label{sec:approach-states}
 
-Kairo learns the labels of \Cref{def:state-model} by clustering similar vectors from \Cref{def:cluster-representation}. For each perspective and configuration, it fits one model to all observations of the log. This gives a fixed label map for comparing state frequencies over time.
+Kairo clusters the preprocessed vectors of all observations in a perspective $p$ in one fit. This fixes the label map $s_p$ of \Cref{def:perspective} and the observed label set $S_p=\{s_p(o):o\in O_p\}$ across periods. The state counts include every assigned label, including noise when present.
 
-\begin{Definition}[Clustering rules]\label{def:clustering-rules}
-For perspective $p$ in \Cref{def:perspective}, the fitted rule assigns label $s_p(o)$ to each $o\in O_p$ using its vector $z=z_p(o)\in\mathbb R^{d'_p}$ from \Cref{def:cluster-representation}. Kairo uses the observed set $S_p=\{s_p(o):o\in O_p\}$ as the label domain for comparisons.
-\begin{itemize}
-  \item \textbf{Distances.} For $v\in\mathbb R^{d'_p}$, the Euclidean distance is $d_{\mathrm E}(z,v)=\|z-v\|\in\mathbb R_{\geq0}$. For nonzero vectors the cosine distance is $d_{\mathrm C}(z,v)=1-\langle z,v\rangle/(\|z\|\|v\|)\in[0,2]$. With a zero vector, a cosine comparison between distinct entries gives one. An observation has distance zero to itself. The notation $d_{\mathrm{cl}}$ denotes the distance selected by the rule.
-  \item \textbf{$k$-means.} The model fits $k\in\mathbb N$ centers $\mu_1,\ldots,\mu_k\in\mathbb R^{d'_p}$ with $k\leq|O_p|$ using Euclidean distance. The label $s_p(o)\in\{1,\ldots,k\}$ indexes a nearest center to $z_p(o)$. Fitting seeks a minimum of the objective below by alternating between assigning vectors and moving each occupied center to the mean of its assigned vectors~\cite{lloyd1982quantization}.
-  \[
-      \sum_{o\in O_p}\|z_p(o)-\mu_{s_p(o)}\|^2 .
-  \]
-  \item \textbf{Self-organizing map.} A self-organizing map (SOM) stores a prototype $\mu_g\in\mathbb R^{d'_p}$ for each cell $g$ of a rectangular grid $G\subseteq\mathbb N_0^2$. The winning cell $g^\ast$ minimizes $d_{\mathrm{cl}}(z,\mu_g)$ using Euclidean or cosine distance. With cosine distance, winner selection adds $10^{-8}$ to the denominator. At each training step, the prototype moves by $\beta H(g,g^\ast)(z-\mu_g)$, where $\beta$ is the learning rate and $H(g,g^\ast)$ weights cells by proximity to the winner~\cite{kohonen1982maps}. The fitted label $s_p(o)\in G$ is the winning cell for $z_p(o)$.
-  \item \textbf{Density-based clustering.} Density-based spatial clustering of applications with noise (DBSCAN) uses Euclidean or cosine distance, a radius $\varepsilon\in\mathbb R_{>0}$, and a minimum count $m_{\min}\in\mathbb N$. A vector's multiplicity is the number of observations with that vector. Its neighborhood includes itself and all other distinct vectors at distance at most $\varepsilon$. Vectors with total neighborhood multiplicity at least $m_{\min}$ are core vectors. Connected components of core vectors linked within the radius form clusters. A non-core vector within $\varepsilon$ of a core vector joins one such cluster. Each observation takes its vector's label $s_p(o)\in\mathbb Z$, with a common noise label for vectors outside these clusters~\cite{ester1996density}.
-\end{itemize}
-\end{Definition}
-
-The number of centers controls how finely $k$-means can split the observations. The SOM grid supports inspection of neighboring prototypes. For DBSCAN, the dashboard shows the ordered distances at which each observation's neighborhood reaches the chosen count, including the observation itself. When a DBSCAN fit contains both a cluster and noise, the noise label also counts as a state for drift scoring.
-
-\input{sections/clustering-figure}
-
-An analyst can interpret a state by examining the original feature values of its members. Plots of between-state distances use cluster centers for $k$-means, cell prototypes for a SOM, and means of distinct core vectors for DBSCAN. These representatives support visualization. The drift signal uses observation counts by state.
-
-\paragraph{Inspecting the fitted states.}
-\Cref{def:cluster-diagnostics} gives the measures used to check how the model organizes observations.
-
-\begin{Definition}[State diagnostics]\label{def:cluster-diagnostics}
-The diagnostics use the vectors of \Cref{def:cluster-representation} and the fitted labels and model parameters of \Cref{def:clustering-rules}. The silhouette and Calinski-Harabasz scores each use a set $B\subseteq O_p$ that excludes observations with the DBSCAN noise label. The silhouette may use a sample of the retained observations. The evaluated set has $n=|B|$ observations and $k_B=|S_B|$ labels, where $S_B=\{s_p(o):o\in B\}\subseteq S_p$. Both scores require $2\leq k_B<n$.
-\begin{itemize}
-  \item \textbf{SOM quantization error.} The mean of $d_{\mathrm{cl}}(z_p(o),\mu_{s_p(o)})$ over $o\in O_p$ is in $\mathbb R_{\geq0}$.
-  \item \textbf{SOM occupancy entropy.} The fraction of $O_p$ assigned to cell $g\in G$ is $f_g\in[0,1]$. The normalized entropy $-\sum_{g:f_g>0}f_g\log f_g/\log|G|$ lies in $[0,1]$ for $|G|>1$. A single-cell grid has entropy zero.
-  \item \textbf{Silhouette.} For $o\in B$ with other members of its state in $B$, $a_o$ is its mean distance to those members. The value $b_o$ is the smallest mean distance to members of another state in $B$. Both means use $d_{\mathrm{cl}}$. The score in $[-1,1]$ averages $(b_o-a_o)/\max(a_o,b_o)$ over $B$, with zero contributions from singletons or zero denominators~\cite{rousseeuw1987silhouettes}.
-  \item \textbf{Calinski-Harabasz score.} For $s\in S_B$, there are $n_s\in\mathbb N$ observations in $B$ with label $s$, and their mean vector is $\bar z_s$. The mean vector across $B$ is $\bar z$. The score in $\mathbb R_{\geq0}$ is the normalized ratio of between-state to within-state variation~\cite{calinski1974dendrite}.
-  \[
-     \frac{\sum_{s\in S_B} n_s\|\bar z_s-\bar z\|^2/(k_B-1)}
-          {\sum_{o\in B}\|z_p(o)-\bar z_{s_p(o)}\|^2/(n-k_B)}.
-  \]
-  Kairo reports a score of one when the denominator is zero.
-\end{itemize}
-\end{Definition}
-
-These measures describe the fitted representation. \Cref{sec:assessment} evaluates how well the resulting drift signals locate annotated changes.
+The original features of a state's members and the trajectories of \Cref{def:state-model} help interpret the fit. \Cref{sec:implementation-library,sec:implementation-dashboard} describe the available methods and ways to inspect the fitted states.
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-After fitting, Kairo estimates state shares by counting labels in a second grid of calendar intervals called \emph{signal windows}. Wider windows can pool more observations at a coarser time resolution. \autoref{fig:approach-signal-windows} shows the grouping for resource observations.
+Kairo uses the observation anchors $t_p(o)$ of \Cref{def:perspective} as timestamps in the grid construction of \Cref{def:calendar-grid}. These \emph{signal windows} pool labels to estimate the state distribution over each interval. In the window-based perspectives, the grid uses the same alignment convention as the feature grid and its windows are at least as wide (\Cref{def:feature-windows}). Each feature window contributes one label at its start, including windows with no logged events.
 
-\begin{Definition}[Signal windows and state distributions]\label{def:state-distributions}
-Signal windows use the state-label measurement rule of \Cref{def:perspective}, with the fitted label map $s_p$ and domain $S_p$ of \Cref{def:clustering-rules} fixed across windows.
-\begin{itemize}
-  \item \textbf{Signal windows.} The signal width is $\Delta\in\mathbb R_{>0}$. For feature windows in \Cref{def:feature-windows}, the signal grid uses the same alignment convention and $\Delta\geq\delta_p$. The grid formulas of \Cref{def:calendar-grid} use the earliest and latest observation anchors as the span endpoints. The sequence $(V_1,\ldots,V_m)\in\mathcal I^m$ contains the intervals with at least one anchor, in start-time order.
-  \item \textbf{Empirical state distribution.} The window $V_j$ contains the observations $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}\subseteq O_p$ and has count $N_j=|O_{p,j}|\in\mathbb N$. The empirical distribution $P_j\in\mathcal D(S_p)$ estimates the label probabilities over $V_j$ through the state shares
-  \[
-     P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
-     \qquad s\in S_p.
-  \]
-\end{itemize}
+\begin{Definition}[State-frequency drift signal]\label{def:state-signal}
+Let $V_1,\ldots,V_m$ be the signal windows containing at least one observation anchor, in start-time order. Window $V_j$ contains $N_j=|\{o\in O_p:t_p(o)\in V_j\}|$ observations. For the fitted labels $s_p$ and label set $S_p$ of \Cref{sec:approach-states}, its empirical state distribution $P_j\in\mathcal D(S_p)$ has shares
+\[
+  P_j(s)=\frac{|\{o\in O_p:t_p(o)\in V_j,\ s_p(o)=s\}|}{N_j},
+  \qquad s\in S_p .
+\]
+Given a reference distribution $Q_j\in\mathcal D(S_p)$, the score is $\lambda_j=D(P_j,Q_j)$, where $D$ is a nonnegative distribution comparison with $D(P,P)=0$. The drift signal lists $(b(V_j),\lambda_j)$ in start-time order for the windows with a reference.
 \end{Definition}
 
-Each feature window contributes its state label at its start, even if it contains no events. In a log-relative analysis both grids start at the first event, so a signal width that is an integer multiple of the feature width places signal boundaries on feature boundaries. \Cref{sec:assessment-config} uses this nesting with calendar-aligned windows.
-
-\begin{Definition}[Reference distribution]\label{def:drift-reference}
-The reference distribution for comparison with $P_j$ draws on the empirical distributions $P_1,\ldots,P_m$ of \Cref{def:state-distributions}, all on the same label set $S_p$. The reference rule determines the index set $I_j\subseteq\{1,\ldots,m\}$.
-\begin{itemize}
-  \item \textbf{Previous window.} When $j>1$, the set $I_j=\{j-1\}$ indexes the preceding populated window.
-  \item \textbf{Recent windows.} The lookback $h\in\mathbb N$ is the number of preceding populated windows to average. When $j>h$, $I_j=\{j-h,\ldots,j-1\}$.
-  \item \textbf{Whole log.} The set $I_j=\{1,\ldots,m\}$ indexes all populated windows, including $V_j$.
-\end{itemize}
-Whenever $I_j$ exists, the reference is the equal-weight mean $Q_j=|I_j|^{-1}\sum_{i\in I_j}P_i\in\mathcal D(S_p)$.
-\end{Definition}
-
-\begin{Definition}[Divergence and drift score]\label{def:drift-score}
-For the label set $S_p$ of \Cref{def:clustering-rules}, each comparison is a map $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with inputs $P,Q\in\mathcal D(S_p)$.
-\begin{itemize}
-  \item \textbf{Smoothed Kullback-Leibler divergence.} The additive constant $\epsilon=10^{-9}$ keeps the natural logarithms finite, giving
-  \[
-    D_{\mathrm{KL}}(P,Q)=
-      \sum_{s\in S_p}(P(s)+\epsilon)\log\frac{P(s)+\epsilon}{Q(s)+\epsilon}.
-  \]
-  \item \textbf{Jensen-Shannon divergence, total variation, and Hellinger distance.} The Jensen-Shannon comparison uses the midpoint $M=(P+Q)/2\in\mathcal D(S_p)$~\cite{lin1991divergence}. Hellinger distance uses vectors of square-root shares in the same label order.
-  \[
-    \begin{aligned}
-      D_{\mathrm{JS}}(P,Q)&=\bigl(D_{\mathrm{KL}}(P,M)+D_{\mathrm{KL}}(Q,M)\bigr)/2,\\
-      D_{\mathrm{TV}}(P,Q)&=\tfrac12\sum_{s\in S_p}|P(s)-Q(s)|,\\
-      D_{\mathrm H}(P,Q)&=\|\sqrt P-\sqrt Q\|/\sqrt{2}.
-    \end{aligned}
-  \]
-  \item \textbf{Drift score.} With a chosen comparison $D$, each populated window with distribution $P_j$ in \Cref{def:state-distributions} and reference $Q_j$ in \Cref{def:drift-reference} has score $\lambda_j=D(P_j,Q_j)\in\mathbb R_{\geq0}$. The drift signal is the sequence of pairs $(b(V_j),\lambda_j)\in\mathbb R\times\mathbb R_{\geq0}$ in start-time order.
-\end{itemize}
-\end{Definition}
-
-With a previous-window or recent-window reference, scoring begins after the required number of populated windows is available.
+Kairo uses the previous populated window as a reference, the equal-weight mean of a chosen number of preceding populated windows, or the equal-weight mean of all populated windows, including the current one. The first two options yield scores once enough populated history is available.
 
 \input{sections/signal-example}
 
-A high score indicates an interval to inspect for the kind of drift defined in \Cref{sec:concept-drift}. Ordinary variation can also raise the score, particularly when a window has few observations or covers only part of the monitored period. Different perspectives can respond to the same change. \Cref{sec:assessment-config} defines the benchmark's alarm rule for turning these scores into estimated change times.
+A high score marks a period to inspect for drift in $\mathcal P_p$ (\Cref{sec:concept-drift}). Sampling variation can produce large differences when few observations contribute, so the benchmark screens low-support windows when turning scores into alarms (\Cref{sec:assessment-config}).
