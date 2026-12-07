@@ -136,13 +136,11 @@ We score each profile on each log by matching its estimated change times to the 
 A matching margin allows an alarm close to the annotated episode to count as a match~\cite{truong2020offline}. At the primary setting, this margin is 2.5\% of the log's observed span, measured from the earliest recorded event start or completion to the last completion. All profiles on the same log use the same margin. We also score the same alarms with 1\% and 5\% margins to see how the results depend on that choice.
 
 \begin{Definition}[Matching alarms to drift episodes]\label{def:assessment-matching}
-Let $\hat t$ be an alarm's estimated change time and $[b_i,d_i]$ be the interval of annotated episode $i$. A nonnegative matching margin $\gamma$ extends both ends of the interval. The alarm can match the episode when
-\[
-  b_i-\gamma\leq \hat t\leq d_i+\gamma .
-\]
-The distance to the episode is zero inside $[b_i,d_i]$. For an earlier alarm, it is the time to the onset, $b_i-\hat t$. For a later alarm, it is the time since the end, $\hat t-d_i$.
+For one profile on one log, an alarm gives an estimated change time $\hat t$. Episode $i$ has annotated start $b_i$ and end $d_i$ (\Cref{def:drift}).
 
-Each alarm and each episode can be used at most once. We make as many allowed pairs as possible. If several pairings achieve that maximum, we choose one with the smallest total distance.
+An alarm and an episode can form a pair when the distance from the estimated time to the episode is at most the matching margin $\gamma\geq 0$. The distance is zero if the estimate falls within the episode, including at its start or end. If the estimate is earlier, the distance is the time until the episode starts. If it is later, the distance is the time since the episode ended. The allowed times run from $b_i-\gamma$ to $d_i+\gamma$, including both limits.
+
+An alarm can be close enough to several episodes. Across the log, we choose as many allowed pairs as possible, using each alarm and each episode at most once. If several sets of pairs reach that number, we choose one with the smallest sum of pair distances.
 \end{Definition}
 
 Each pair in \autoref{def:assessment-matching} counts as a true positive ($\mathrm{TP}$). Each unmatched alarm counts as a false positive ($\mathrm{FP}$), and each unmatched episode counts as a false negative ($\mathrm{FN}$). A control log has no annotated episodes, so every alarm on it is a false positive for the benchmark.
