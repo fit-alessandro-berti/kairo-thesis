@@ -1,7 +1,7 @@
 \section{Assessment}
 \label{sec:assessment}
 
-We assess how well Kairo localizes annotated changes in complete event logs. The event logs, detector configurations, and scoring protocol provide a common basis for comparison with the detectors implemented in \softwarepm{}~\cite{berti2023pm4py}. The comparison follows the research questions in \Cref{sec:introduction}. \Cref{sec:assessment-results} addresses \ref*{rq:comparison} with results pooled across logs. \Cref{sec:assessment-scenarios} answers \ref*{rq:scenarios} through selected change scenarios. \Cref{sec:assessment-sensitivity} addresses \ref*{rq:margin} by repeating the scoring with different matching margins.
+We assess how well Kairo localizes annotated changes in complete event logs. The event logs, detector configurations, and scoring protocol provide a common basis for comparison with the detectors implemented in \softwarepm{}~\cite{berti2023pm4py}. The comparison follows the research questions in \Cref{sec:introduction}. \Cref{sec:assessment-results} addresses \textbf{\ref{rq:comparison}} with results pooled across logs. \Cref{sec:assessment-scenarios} answers \textbf{\ref{rq:scenarios}} through selected change scenarios. \Cref{sec:assessment-sensitivity} addresses \textbf{\ref{rq:margin}} by repeating the scoring with different matching margins.
 
 \subsection{Event Logs}
 \label{sec:assessment-logs}
@@ -50,12 +50,14 @@ Rheon Mixed 13 & 5,422 & 37,196 & 4 & Changes in control flow, workload, and cas
 \end{adjustwidth}
 \end{table*}
 
-We expressed all annotations in calendar time. For Rheon we used generator timestamps. For Padella we used the start times of the cases identified in the published annotations. For Bose and Ostovar we used the start of the first post-change trace in the original archive order. The Ceravolo archive stores numeric case identifiers in lexicographic order, so we used the start of case 500, the first case in the changed half by numeric generator identifier. We preserved physical trace boundaries when the Bose archive reused a case identifier.
+We expressed all annotations in calendar time. For Rheon we used generator timestamps. For Padella we used the start times of the cases identified in the published annotations. For Bose and Ostovar we used the start of the first post-change trace in the original archive order. For Ceravolo we used the start of case 500, the first case in the changed half according to the generator's numeric case order.
 
 \subsection{Detectors and Configurations}
 \label{sec:assessment-config}
 
-The comparison covers nine Kairo combinations of perspective and clustering method and 18 \softwarepm{} implementations (\autoref{tab:assessment-methods}). We call a specific configuration of an implementation a \emph{profile}. Core profile settings used observable input properties, such as log length, event and case volume, and available fields. The annotated change times were used for scoring after detection. We used Kairo 0.1.0. The benchmark archive records the software revisions and settings for each run. Coverage depended on data and computational requirements. The \softwarepm{} resource-assignment profile ran only when the log recorded resources. Kairo recorded 30 unsupported runs due to missing resources and eight because the number of distinct intra-case feature rows exceeded the DBSCAN limit of 10,000. In total, 616 \softwarepm{} runs and 376 Kairo runs completed.
+The comparison covers nine Kairo combinations of perspective and clustering method and 18 \softwarepm{} implementations (\autoref{tab:assessment-methods}). A \emph{profile} is a specific configuration of a detector. For example, one detector can have a profile with shorter windows and another with longer windows. We set the parameters from observable properties of each log, such as its duration, number of cases, and available fields. We used the drift annotations after detection to score the alarms. We used Kairo 0.1.0. The benchmark archive records the software versions and settings for each run.
+
+In total, 376 Kairo runs and 616 \softwarepm{} runs completed. The \softwarepm{} resource-assignment profile ran on logs with recorded resources. For Kairo, 30 runs were unavailable because the logs lacked resources. Eight more exceeded the benchmark's size limit for DBSCAN inputs.
 
 \begin{table*}[!t]
 \caption{Implementations and profiles in the core comparison, with sources for the methods or their \softwarepm{} adaptations. DFG denotes a directly-follows graph. PELT denotes pruned exact linear time, ADWIN denotes adaptive windowing, and MMD denotes maximum mean discrepancy.}
@@ -93,35 +95,61 @@ Kairo & State distributions & Intra-case, resource, and inter-case states with K
 \end{table*}
 
 \paragraph{Kairo profiles.}
-We fitted the state models to each complete log. We applied min-max scaling to intra-case vectors and standard score scaling to resource and inter-case vectors, followed by principal component analysis with up to five components when applicable. Available fields and feature size limits determined which feature groups were used.
+For each supported combination of perspective and clustering method, we fitted a state model to the complete log. This gives each label the same meaning throughout the log (\Cref{sec:approach-states}). We selected feature groups based on the available fields and the size of the feature matrix. We scaled intra-case features to a common range and standardized resource and inter-case features. Where applicable, we used principal component analysis to summarize the scaled features in up to five components before clustering.
 
-The reported runs used event completion times and the library's calendar-aligned grids from \Cref{sec:implementation-library}. The base signal width targeted one fiftieth of the span from the first to the last completion. The resource feature-width target was 20 times that span per event, and the inter-case target was five times that span per case, both with a lower bound of one five-hundredth of the span. We imposed a one-second minimum on all targets and chose the nearest preset durations on a logarithmic scale. Feature widths divide the base signal width so that the grids align.
+Both profiles use event completion times and the calendar-aligned grids of \Cref{sec:implementation-library}. The intra-case perspective produces a label for each event. The resource and inter-case perspectives produce one label per feature window. A signal window collects these labels and measures how common each state is during that period (\Cref{def:feature-windows,def:signal-windows}).
 
-The previous-window profile used the base signal width and Jensen-Shannon divergence against the previous populated window. The recent-window profile doubled the base width and used total variation against the mean of the preceding three populated windows. Their alarm rules used the 90th and 95th percentiles, respectively.
+We chose the base signal width to give roughly 50 windows between the first and last completions. For feature windows, we used the average rates over the full log. The starting targets were the time for 20 events in the resource perspective and the time for five cases in the inter-case perspective. We selected durations so that the feature windows fit evenly inside the signal windows.
 
-\begin{Definition}[Retrospective alarm rule]\label{def:assessment-alarms}
-For one log and Kairo profile, use the windows $V_j$, counts $N_j$, and scores $\lambda_j$ from \Cref{def:signal-windows,def:state-signal}. Let $t_{\min}$ and $t_{\max}$ be the first and last completion times. A window is eligible if it has a finite score, $V_j\subseteq[t_{\min},t_{\max})$, and $N_j\geq\frac14\operatorname{median}(N_1,\ldots,N_m)$.
+For a given log, perspective, and clustering method, both profiles use the same fitted labels. They use different window widths, references, and score thresholds (\Cref{sec:approach-signal}).
+\begin{itemize}
+  \item \textbf{Previous-window profile.} Use the base signal width. Compare the current state shares with those of the previous populated window using Jensen-Shannon divergence. Use the 90th percentile for the alarm threshold.
+  \item \textbf{Recent-window profile.} Use twice the base signal width. Compare the current state shares with the average shares of the three preceding populated windows using total variation. Use the 95th percentile for the alarm threshold.
+\end{itemize}
 
-Apply \Cref{def:drift-threshold} to the signal restricted to eligible windows. With eligible scores, the threshold $\theta$ is their quantile at the profile's chosen level, with a floor of $10^{-12}$. Each maximal run of flagged windows with touching boundaries yields one alarm at $\hat t=b(V_j)$, where $V_j$ is the first window in the run. With no eligible windows, the rule yields no alarms.
+\begin{Definition}[Retrospective alarms from Kairo scores]\label{def:assessment-alarms}
+For one log and profile, consider the populated signal windows from \Cref{def:signal-windows}. A window is eligible for the alarm rule when all of the following hold.
+\begin{itemize}
+  \item It has a finite drift score (\Cref{def:state-signal}).
+  \item It starts at or after the first event completion and ends at or before the last event completion.
+  \item Its observation count is at least one quarter of the median count across all populated signal windows.
+\end{itemize}
+If no window is eligible, the rule gives no alarms. Otherwise, set the threshold to the profile's percentile of the eligible scores, with a minimum of $10^{-12}$. Flag an eligible window when its score meets or exceeds the threshold (\Cref{def:drift-threshold}).
+
+Consecutive flagged windows form one run when each window starts where the preceding one ends. Each run gives one alarm at the start of its first window.
 \end{Definition}
 
-The benchmark records the last completion as the confirmation time because fitting and threshold selection use the full log.
+Kairo uses the complete log, so we record the last event completion as the confirmation time, when the alarm estimate becomes available.
 
 \paragraph{\softwarepm{} profiles.}
-We retained each \softwarepm{} implementation's own alarms. Trace window sizes generally scaled with case count, and calendar indicators used bins sized by log duration. When usable service timestamps were missing, timing profiles used gaps between completions. Version clustering used 64 trace windows with a minimum cluster size of four and a segmentation penalty of three. The supervised similarity profile used a local classifier fitted to 24 independent synthetic control-flow logs. For the conformance profile, precision was calculated with the memory-efficient exact Dijkstra solver. On Ostovar Parallel to Sequence, exact alignment took too long with the model first mined from the initial traces. The conformance profiles used a sequential reference based on the medoid of the first 30 completed traces. Detection began after that training prefix, and the adaptive profile could relearn from one completed case following an alarm.
+We used the alarms returned by each implementation in \autoref{tab:assessment-methods}. Trace-based profiles generally size windows from the number of cases. Calendar indicator profiles use the log duration to size time bins for measures such as case arrivals and work in progress. For activity timing, profiles use service times when usable and gaps between consecutive completions within a case otherwise.
 
-Before scoring the Bose detector, we corrected two implementation issues. The detector had used case identifiers to order traces and counted incoming eventually-follows relations. We ordered cases by their first event and used the outgoing relation counts in \autoref{tab:assessment-methods}. A check with permuted case identifiers confirmed that chronology was preserved. On the historical Bose log, the relation-count correction preserved three of four matches at the primary tolerance and reduced unmatched alarms from 17 to 12.
+Version clustering compares directly-follows graphs from 64 trace windows and looks for shifts in how those windows cluster over time. The supervised similarity profile uses a classifier trained on 24 independently generated logs with annotated control-flow changes.
+
+The conformance profiles compare later traces with a reference process model built from early completed cases. For logs averaging more than 35 events per case, as in Ostovar Parallel to Sequence, we used one representative trace from the first 30 completed cases as the sequential reference. The adaptive profile could update its reference after an alarm.
 
 \subsection{Scoring Protocol}
 \label{sec:assessment-scoring}
 
-We matched estimated alarm times to the annotated drift episodes of \Cref{sec:assessment-logs}, treating identical bounds $[b_i,d_i]$ as one episode (\Cref{def:drift}). For Kairo we used the estimated times of \Cref{def:assessment-alarms}. A matching margin allows an alarm close to an annotation to count as a match~\cite{truong2020offline}. We used the same margin $\gamma$ for every profile on a given log, equal to 2.5\% of the span from the earliest recorded start or completion to the last completion. We repeated the scoring with margins of 1\% and 5\%.
+We score each profile on each log by matching its estimated change times to the annotated episodes in \Cref{sec:assessment-logs}. For Kairo, we take the estimates from \Cref{def:assessment-alarms}. A sudden drift is annotated at one time point, and a gradual drift has a start and an end (\Cref{def:drift}). Annotations with identical start and end times count as one episode. Matching uses the times alone.
 
-\begin{Definition}[Temporal matching]\label{def:assessment-matching}
-The distance from an estimated alarm time $\hat t$ to episode $i$ is $\max\{b_i-\hat t,0,\hat t-d_i\}$. An alarm can be paired with an episode when this distance is at most the time margin $\gamma$. A matching uses each alarm and episode at most once. The selected matching maximizes the number of pairs and then minimizes their total distance among matchings with that number of pairs.
+A matching margin allows an alarm close to the annotated episode to count as a match~\cite{truong2020offline}. At the primary setting, this margin is 2.5\% of the log's observed span, measured from the earliest recorded event start or completion to the last completion. All profiles on the same log use the same margin. We also score the same alarms with 1\% and 5\% margins to see how the results depend on that choice.
+
+\begin{Definition}[Matching alarms to drift episodes]\label{def:assessment-matching}
+Let $\hat t$ be an alarm's estimated change time and $[b_i,d_i]$ be the interval of annotated episode $i$. A nonnegative matching margin $\gamma$ extends both ends of the interval. The alarm can match the episode when
+\[
+  b_i-\gamma\leq \hat t\leq d_i+\gamma .
+\]
+The distance to the episode is zero inside $[b_i,d_i]$. For an earlier alarm, it is the time to the onset, $b_i-\hat t$. For a later alarm, it is the time since the end, $\hat t-d_i$.
+
+Each alarm and each episode can be used at most once. We make as many allowed pairs as possible. If several pairings achieve that maximum, we choose one with the smallest total distance.
 \end{Definition}
 
-Matches from \Cref{def:assessment-matching} are true positives, unmatched alarms are false positives, and unmatched episodes are false negatives. The control logs contribute all of their alarms as false positives. For each profile and margin, we sum the counts $\mathrm{TP}$, $\mathrm{FP}$, and $\mathrm{FN}$ over evaluated logs before computing the micro-averaged scores
+Each pair in \autoref{def:assessment-matching} counts as a true positive ($\mathrm{TP}$). Each unmatched alarm counts as a false positive ($\mathrm{FP}$), and each unmatched episode counts as a false negative ($\mathrm{FN}$). A control log has no annotated episodes, so every alarm on it is a false positive for the benchmark.
+
+For example, consider a 40-day log with one gradual episode from day 10 to day 12. The primary margin is one day, so alarms from day 9 through day 13 can match it. Suppose a detector places alarms on days 9, 11, and 14. The alarm on day 11 is selected because its distance to the episode is zero. The other two alarms count as false positives, including the one on day 9 that was within the margin.
+
+For each profile and margin, we sum the three counts over the logs on which the profile ran. We compute the micro-averaged scores from those totals. Precision gives the share of alarms that match an episode, recall gives the share of episodes matched, and F1 combines the two.
 \[
   \begin{aligned}
     \text{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},&
@@ -129,12 +157,12 @@ Matches from \Cref{def:assessment-matching} are true positives, unmatched alarms
     \text{F1}&=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
   \end{aligned}
 \]
-Precision and recall require positive denominators. We report F1 for evaluations with at least one annotated episode.
+Precision requires at least one alarm. Recall and F1 require at least one annotated episode.
 
 \subsection{Comparative Performance Across Logs}
 \label{sec:assessment-results}
 
-For \ref*{rq:comparison}, \autoref{tab:assessment-main-results} shows the three highest micro F1 profiles from each library among the profiles that completed on all 23 logs. At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes, while \softwarepm{} version clustering matched 15. Kairo raised 72 unmatched alarms and version clustering raised 10. Nine of Kairo's unmatched alarms and two of version clustering's came from the control logs. Version clustering therefore led in precision and micro F1, and the Kairo profile led in recall. Both profiles matched five episodes in the historical logs. On Padella, Kairo matched four with 27 unmatched alarms and version clustering matched three with seven unmatched alarms. On Rheon, Kairo matched 12 with 30 unmatched alarms and version clustering matched seven without an unmatched alarm.
+For \textbf{\ref{rq:comparison}}, \autoref{tab:assessment-main-results} shows the three highest micro F1 profiles from each library among the profiles that completed on all 23 logs. At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes, while \softwarepm{} version clustering matched 15. Kairo raised 72 unmatched alarms and version clustering raised 10. Nine of Kairo's unmatched alarms and two of version clustering's came from the control logs. Version clustering therefore led in precision and micro F1, and the Kairo profile led in recall. Both profiles matched five episodes in the historical logs. On Padella, Kairo matched four with 27 unmatched alarms and version clustering matched three with seven unmatched alarms. On Rheon, Kairo matched 12 with 30 unmatched alarms and version clustering matched seven without an unmatched alarm.
 
 \begin{table*}[!t]
 \caption{Highest micro F1 profiles with full log coverage at the primary tolerance of 2.5\%. Rows are ranked within each library.}
@@ -160,7 +188,7 @@ The coverage restriction matters for interpreting the pooled comparison. Kairo's
 \subsection{Detection by Change Scenario}
 \label{sec:assessment-scenarios}
 
-For \ref*{rq:scenarios}, we compare profiles in selected scenarios at the primary matching margin defined in \Cref{sec:assessment-scoring}. The examples show which annotated changes the perspective-specific state signals can capture under the tested settings.
+For \textbf{\ref{rq:scenarios}}, we compare profiles in selected scenarios at the primary matching margin defined in \Cref{sec:assessment-scoring}. The examples show which annotated changes the perspective-specific state signals can capture under the tested settings.
 
 \paragraph{Control flow.}
 On the three Padella control-flow logs, Kairo's recent-window intra-case SOM and \softwarepm{} version clustering each matched all three injections and each raised two unmatched alarms. On Rheon Multi 02, Kairo's previous-window intra-case SOM matched all four sudden control-flow changes and raised one unmatched alarm. The wide trace variant frequency profile matched all four with no unmatched alarms. Both DFG frequency profiles matched all three Ceravolo injections with no unmatched alarms, including the log with trace noise.
@@ -176,6 +204,6 @@ On Rheon Multi 03, the dominant region changed three times and returned to regio
 \subsection{Sensitivity to the Matching Margin}
 \label{sec:assessment-sensitivity}
 
-For \ref*{rq:margin}, we took the profiles that led each library at the primary margin in \autoref{tab:assessment-main-results} and scored them at both alternative margins. At 1\%, micro F1 was 0.231 for Kairo and 0.419 for version clustering. At 5\%, their scores were 0.400 and 0.516. Version clustering retained the higher micro F1 at both margins.
+For \textbf{\ref{rq:margin}}, we took the profiles that led each library at the primary margin in \autoref{tab:assessment-main-results} and scored them at both alternative margins. At 1\%, micro F1 was 0.231 for Kairo and 0.419 for version clustering. At 5\%, their scores were 0.400 and 0.516. Version clustering retained the higher micro F1 at both margins.
 
 With the alarms fixed, the margin changes which alarms can match the annotations. For example, the wide DFG likelihood-ratio profile placed two boundaries in Ostovar Loop about 26 hours after their annotated case starts. Both boundaries matched only at the widest margin.
