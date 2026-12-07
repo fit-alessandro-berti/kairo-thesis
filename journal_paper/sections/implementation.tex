@@ -60,8 +60,6 @@ The built-in feature and signal windows use calendar alignment (\Cref{def:featur
   \end{adjustwidth}
 \end{table*}
 
-\input{sections/clustering-figure}
-
 \autoref{fig:implementation-python-basic} runs the pipeline on a CSV event log with columns \texttt{case}, \texttt{activity}, and \texttt{completed\_at}. It plots a weekly intra-case drift signal using the previous-window reference defined in \Cref{sec:approach-signal}. \autoref{fig:implementation-python-review} reuses the state assignments and weekly distributions to compare that score with a recent-window reference. The event count provides context for inspecting a high score.
 
 \lstdefinestyle{kairo-python}{

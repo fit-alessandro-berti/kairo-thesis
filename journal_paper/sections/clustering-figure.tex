@@ -1,8 +1,8 @@
-\autoref{fig:approach-clustering} compares the labels that the implemented methods assign to the same schematic resource vectors. The two main groups represent variations of the resolution patterns in \Cref{sec:approach-example}. The isolated vector illustrates how the choice of method can affect a state's membership.
-
-\begin{figure*}[!t]
+\begin{figure}[H]
   \centering
   \input{figures/clustering}
-  \caption{State assignment on the same schematic resource feature vectors. The dashed boundary separates observations assigned to different $k$-means centers. Arrows connect sample observations to winning map cells. Dashed circles mark selected core neighborhoods, and the cross marks noise.}
+  \caption{Three clustering methods assign state labels to the same schematic resource feature rows. Each point represents a feature window. The two groups of nearby points represent variations of the service desk's two routing patterns.
+    In (a), $k$-means assigns each point to the nearer of two centers, marked by plus signs. In (b), arrows connect sample points to their best-matching cells on a self-organizing map. In (c), dashed circles show neighborhoods of selected DBSCAN core points.
+    The isolated point joins the amber group in (a), gets a separate map cell in (b), and is marked as noise with a cross in (c).}
   \label{fig:approach-clustering}
-\end{figure*}
+\end{figure}

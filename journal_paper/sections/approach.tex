@@ -2,24 +2,7 @@
 
 The approach derives state labels from features of the event log and compares state distributions over time. \autoref{fig:approach-overview} shows how the stages connect.
 
-\subsection{Representing Process Behavior}\label{sec:approach-features}
-
-A common observation and feature representation supports measurements of case progress, resource use, and conditions across cases. Each perspective (\autoref{def:perspective}) specifies which behavior is measured and which observation unit receives a time anchor.
-
-\begin{Definition}[Perspective]\label{def:perspective}
-A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
-
-With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
-\end{Definition}
-
-A perspective fixes the observation unit for comparing periods (\autoref{def:perspective}). A feature map (\autoref{def:feature-map}) records the same numerical measurements for every observation.
-
-\begin{Definition}[Feature map]\label{def:feature-map}
-For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
-\end{Definition}
-
-For example, a feature map as in \autoref{def:feature-map} can record the event counts for Frontline and Specialist and the share of requests resolved by Specialist. In \autoref{tab:feature-map-example}, the hour starting at 10:15 gives the feature row $(4,0,0)$ and the hour starting at 11:15 gives $(3,1,1/2)$. Each row retains its observation identity when it receives a state label.
-
+% Queue the bottom float early enough to keep it with the feature-map definition.
 \begin{table*}[!b]
   \caption{Feature table for four hourly resource observations from the service desk. Each row gives the window name, its start time as the anchor, and the three coordinates of $x_{\mathrm{res}}(W)^\top$ in order. The last coordinate is the fraction of Resolve events in that hour performed by Specialist.}
   \label{tab:feature-map-example}
@@ -40,6 +23,24 @@ For example, a feature map as in \autoref{def:feature-map} can record the event 
     \end{tabularx}%
   }
 \end{table*}
+
+\subsection{Representing Process Behavior}\label{sec:approach-features}
+
+The three perspectives describe case progress, resource use, and conditions across cases. Each specifies an observation unit and its time anchor (\autoref{def:perspective}).
+
+\begin{Definition}[Perspective]\label{def:perspective}
+A perspective $p$ on an event log $L$ specifies an aspect of behavior and the sequence $\sigma_p=(o_{p,1},\ldots,o_{p,n_p})$ of its $n_p$ observations in time order. Its observation set is $O_p=\operatorname{set}(\sigma_p)$, and $t_p\colon O_p\to\mathbb R$ gives the time anchors.
+
+With a state-label map $s_p\colon O_p\to S_p$ as in \Cref{def:state-model}, the measurement rule $(O_p,S_p,s_p,t_p)$ gives the behavior $\mathcal P_p\colon\mathbb R\to\mathcal D(S_p)$. A drift episode in this perspective spans a change in the distribution of its labels under the fixed rule (\Cref{def:drift}).
+\end{Definition}
+
+A perspective fixes the observation unit (\autoref{def:perspective}). A feature map (\autoref{def:feature-map}) supplies the same measurements for each row, as in \autoref{tab:feature-map-example}.
+
+\begin{Definition}[Feature map]\label{def:feature-map}
+For perspective $p$ in \Cref{def:perspective}, the feature map $x_p\colon O_p\to\mathbb R^{d_p}$ assigns a vector $x_p(o)$ to each observation $o\in O_p$. The rows of the feature matrix are $x_p(o)^\top$ in observation order. A feature group collects coordinates computed by the same rule, such as one event count per resource. The selected groups determine the $d_p\in\mathbb N$ coordinates and their order for every observation.
+\end{Definition}
+
+For example, a feature map as in \autoref{def:feature-map} can record the event counts for Frontline and Specialist and the share of requests resolved by Specialist. In \autoref{tab:feature-map-example}, the hour starting at 10:15 gives the feature row $(4,0,0)$ and the hour starting at 11:15 gives $(3,1,1/2)$. Each row retains its observation identity when it receives a state label.
 
 Rescaling selected columns controls how much their numerical ranges affect clustering. Optional principal component analysis (PCA) retains directions of greatest variance in the resulting vectors~\cite{hotelling1933components}.
 
@@ -162,7 +163,11 @@ The label map $s_p\colon O_p\to S_p$ and the anchors $t_p$ of \Cref{def:perspect
 For a time-ordered sequence $(o_1,\ldots,o_m)\in O_p^m$, its trajectory is $((o_i,s_p(o_i)))_{i=1}^m$. Use a case trace for an intra-case trajectory (\Cref{def:intra-perspective}) and $\sigma_p$ for a feature-window trajectory (\Cref{def:feature-windows}). Maximal runs of a single label give the visits of \Cref{def:state-model}.
 \end{Definition}
 
-A clustering algorithm can supply the groups in \autoref{def:fitted-state-model}. It compares the numbers in the feature rows and puts similar rows together. Each group gets a label. An observation receives the label of the group containing its row. In \autoref{tab:feature-map-example}, the rows for 09:15 and 10:15 both have values $(4,0,0)$ and can form a group labeled $\mathsf R$. The rows for 11:15 and 12:15 both have values $(3,1,1/2)$ and can form a group labeled $\mathsf S$. The four hours then have labels $\mathsf R,\mathsf R,\mathsf S,\mathsf S$ in time order.
+A clustering algorithm can supply the groups in \autoref{def:fitted-state-model}. It compares the numbers in the feature rows and groups similar rows. An observation receives the label of the group containing its row. \autoref{fig:approach-clustering} shows how three methods label the same schematic resource observations.
+
+\input{sections/clustering-figure}
+
+In \autoref{tab:feature-map-example}, the rows for 09:15 and 10:15 both have values $(4,0,0)$ and can form a group labeled $\mathsf R$. The rows for 11:15 and 12:15 both have values $(3,1,1/2)$ and can form a group labeled $\mathsf S$. The four hours then have labels $\mathsf R,\mathsf R,\mathsf S,\mathsf S$ in time order.
 
 The approach fits the groups once using all rows for the perspective. Each label then refers to the same group throughout the log, so its share can be compared across periods. If the algorithm assigns a noise label, it is included in those shares. Looking at the feature rows in a group helps explain the behavior its label represents.
 
