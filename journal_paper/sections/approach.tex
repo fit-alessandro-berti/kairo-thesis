@@ -113,7 +113,17 @@ A stalled case may have no events in the current feature window. For categorical
 
 \subsection{Learning States}\label{sec:approach-states}
 
-Kairo clusters the preprocessed vectors of all observations in a perspective $p$ in one fit. This fixes the label map $s_p$ of \Cref{def:perspective} and the observed label set $S_p=\{s_p(o):o\in O_p\}$ across periods. The state counts include every assigned label, including noise when present.
+\begin{Definition}[Fitted state model and trajectories]\label{def:fitted-state-model}
+For a perspective $p$, form the feature matrix from the rows $x_p(o)^\top$ in \Cref{def:feature-map}. Fit a grouping rule to all rows together after any chosen preprocessing. Let $\ell_o$ be the rule's label for the row of observation $o\in O_p$. The label map and its observed label set are
+\[
+  s_p(o)=\ell_o,\qquad S_p=\{s_p(o):o\in O_p\}.
+\]
+The label map $s_p\colon O_p\to S_p$ and the anchors $t_p$ of \Cref{def:perspective} give the state model of \Cref{def:state-model}, with one state for each group of observations sharing a label.
+
+For a time-ordered sequence $(o_1,\ldots,o_m)\in O_p^m$, its trajectory is $((o_i,s_p(o_i)))_{i=1}^m$. Use a case trace for an intra-case trajectory (\Cref{def:intra-perspective}) and $\sigma_p$ for a feature-window trajectory (\Cref{def:feature-windows}). Maximal runs of a single label give the visits of \Cref{def:state-model}.
+\end{Definition}
+
+Kairo fits the grouping rule by clustering and uses the resulting label map across periods. The state counts include every assigned label, including noise when present.
 
 The original features of a state's members and the trajectories of \Cref{def:state-model} help interpret the fit. \Cref{sec:implementation-library,sec:implementation-dashboard} describe the available methods and ways to inspect the fitted states.
 
@@ -130,7 +140,7 @@ A signal window is populated if it contains at least one observation anchor. Lis
 Each feature window contributes one label to the signal window that contains its start, including feature windows with no logged events.
 
 \begin{Definition}[Empirical and reference state distributions]\label{def:state-distributions}
-In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribution $P_j\in\mathcal D(S_p)$ gives the shares of the fitted state labels of \Cref{sec:approach-states}
+In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribution $P_j\in\mathcal D(S_p)$ gives the shares of the fitted state labels of \Cref{def:fitted-state-model}
 \[
   P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
   \qquad s\in S_p .
