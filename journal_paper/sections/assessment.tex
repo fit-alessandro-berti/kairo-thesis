@@ -162,48 +162,168 @@ Precision requires at least one alarm. Recall and F1 require at least one annota
 \subsection{Comparative Performance Across Logs}
 \label{sec:assessment-results}
 
-For \textbf{\ref{rq:comparison}}, \autoref{tab:assessment-main-results} shows the three highest micro F1 profiles from each library among the profiles that completed on all 23 logs. At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes, while \softwarepm{} version clustering matched 15. Kairo raised 72 unmatched alarms and version clustering raised 10. Nine of Kairo's unmatched alarms and two of version clustering's came from the control logs. Version clustering therefore led in precision and micro F1, and the Kairo profile led in recall. Both profiles matched five episodes in the historical logs. On Padella, Kairo matched four with 27 unmatched alarms and version clustering matched three with seven unmatched alarms. On Rheon, Kairo matched 12 with 30 unmatched alarms and version clustering matched seven without an unmatched alarm.
+For \textbf{\ref{rq:comparison}}, \Cref{tab:assessment-kairo-results,tab:assessment-pm4py-results} report every core profile at the primary matching margin. Each row pools the counts over the logs on which that profile ran, including any control logs it covered. We compare the leading profiles on full coverage so they have the same set of annotated episodes and opportunities to raise alarms.
 
 \begin{table*}[!t]
-\caption{Highest micro F1 profiles with full log coverage at the primary tolerance of 2.5\%. Rows are ranked within each library.}
-\label{tab:assessment-main-results}
+\caption{Pooled results for every Kairo profile at the primary matching margin of 2.5\%. Previous and recent refer to the profile settings in \Cref{sec:assessment-config}. The Logs column shows how many of the 23 logs each profile covered. TP counts matched episodes, FP counts unmatched alarms, and FN counts missed episodes. Precision, recall, and F1 use those pooled counts. Bold marks the highest F1 among the Kairo profiles with full coverage.}
+\label{tab:assessment-kairo-results}
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xrrrrrrr@{}}
 \toprule
-\textbf{Library} & \textbf{Profile} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\textbf{Perspective} & \textbf{Clustering} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Kairo & Intra-case K-means, previous & 21 & 72 & 16 & 0.226 & 0.568 & \textbf{0.323} \\
-& Inter-case SOM, previous & 22 & 80 & 15 & 0.216 & 0.595 & 0.317 \\
-& Intra-case SOM, previous & 20 & 73 & 17 & 0.215 & 0.541 & 0.308 \\
-\softwarepm{} & Version clustering & 15 & 10 & 22 & 0.600 & 0.405 & \textbf{0.484} \\
-& Declare profiles, PELT & 10 & 9 & 27 & 0.526 & 0.270 & 0.357 \\
-& Trace variant frequency, wide & 20 & 66 & 17 & 0.233 & 0.541 & 0.325 \\
+Intra-case & K-means & Previous & 23 & 21 & 72 & 16 & 0.226 & 0.568 & \textbf{0.323} \\
+& & Recent & 23 & 8 & 25 & 29 & 0.242 & 0.216 & 0.229 \\
+& SOM & Previous & 23 & 20 & 73 & 17 & 0.215 & 0.541 & 0.308 \\
+& & Recent & 23 & 10 & 22 & 27 & 0.312 & 0.270 & 0.290 \\
+& DBSCAN & Previous & 19 & 17 & 58 & 15 & 0.227 & 0.531 & 0.318 \\
+& & Recent & 19 & 9 & 16 & 23 & 0.360 & 0.281 & 0.316 \\
+\midrule
+Resource & K-means & Previous & 18 & 14 & 57 & 16 & 0.197 & 0.467 & 0.277 \\
+& & Recent & 18 & 10 & 14 & 20 & 0.417 & 0.333 & 0.370 \\
+& SOM & Previous & 18 & 16 & 59 & 14 & 0.213 & 0.533 & 0.305 \\
+& & Recent & 18 & 9 & 18 & 21 & 0.333 & 0.300 & 0.316 \\
+& DBSCAN & Previous & 18 & 15 & 75 & 15 & 0.167 & 0.500 & 0.250 \\
+& & Recent & 18 & 6 & 18 & 24 & 0.250 & 0.200 & 0.222 \\
+\midrule
+Inter-case & K-means & Previous & 23 & 18 & 81 & 19 & 0.182 & 0.486 & 0.265 \\
+& & Recent & 23 & 9 & 28 & 28 & 0.243 & 0.243 & 0.243 \\
+& SOM & Previous & 23 & 22 & 80 & 15 & 0.216 & 0.595 & 0.317 \\
+& & Recent & 23 & 8 & 25 & 29 & 0.242 & 0.216 & 0.229 \\
+& DBSCAN & Previous & 23 & 16 & 110 & 21 & 0.127 & 0.432 & 0.196 \\
+& & Recent & 23 & 8 & 28 & 29 & 0.222 & 0.216 & 0.219 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-The coverage restriction matters for interpreting the pooled comparison. Kairo's recent-window resource K-means profile reached micro F1 of 0.370 on its 18 supported logs. On the same 18 logs, version clustering reached 0.440. We report such profiles separately because the omitted logs alter the set of episodes and opportunities for unmatched alarms.
+\begin{table*}[!t]
+\caption{Pooled results for the tested \softwarepm{} profiles from \autoref{tab:assessment-methods} at the primary matching margin of 2.5\%. The activity-resource assignment profile covers the 18 logs with resource data. The other profiles cover all 23 logs. TP, FP, and FN count matched episodes, unmatched alarms, and missed episodes. Bold marks the highest F1 among the \softwarepm{} profiles with full coverage.}
+\label{tab:assessment-pm4py-results}
+\centering
+\small
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{@{}l>{\raggedright\arraybackslash}Xrrrrrrr@{}}
+\toprule
+\textbf{Implementation} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Bose relation count & Relation count & 23 & 18 & 166 & 19 & 0.098 & 0.486 & 0.163 \\
+DFG frequency & Permutation test & 23 & 20 & 89 & 17 & 0.183 & 0.541 & 0.274 \\
+& Wide likelihood-ratio test & 23 & 19 & 74 & 18 & 0.204 & 0.514 & 0.292 \\
+Event relations & Fixed window & 23 & 12 & 88 & 25 & 0.120 & 0.324 & 0.175 \\
+& Adaptive window & 23 & 10 & 72 & 27 & 0.122 & 0.270 & 0.168 \\
+Local completeness & Locally complete windows & 23 & 21 & 280 & 16 & 0.070 & 0.568 & 0.124 \\
+Relation invariance & Stable relations & 23 & 22 & 382 & 15 & 0.054 & 0.595 & 0.100 \\
+Graph metrics & PELT & 23 & 11 & 47 & 26 & 0.190 & 0.297 & 0.232 \\
+Run distribution & Fixed window & 23 & 7 & 73 & 30 & 0.087 & 0.189 & 0.120 \\
+& Adaptive window & 23 & 6 & 55 & 31 & 0.098 & 0.162 & 0.122 \\
+Trace variant frequency & Permutation test & 23 & 18 & 67 & 19 & 0.212 & 0.486 & 0.295 \\
+& Wide permutation test & 23 & 20 & 66 & 17 & 0.233 & 0.541 & 0.325 \\
+Earth Mover distance & Control flow & 23 & 20 & 153 & 17 & 0.116 & 0.541 & 0.190 \\
+& Time-aware & 23 & 12 & 111 & 25 & 0.098 & 0.324 & 0.150 \\
+Calendar indicators & Basic PELT & 23 & 13 & 76 & 24 & 0.146 & 0.351 & 0.206 \\
+& Enriched PELT & 23 & 21 & 120 & 16 & 0.149 & 0.568 & 0.236 \\
+& Basic ADWIN & 23 & 7 & 97 & 30 & 0.067 & 0.189 & 0.099 \\
+CV-based indicators & Enriched PELT & 23 & 25 & 325 & 12 & 0.071 & 0.676 & 0.129 \\
+Conformance & Fixed Page-Hinkley & 23 & 16 & 78 & 21 & 0.170 & 0.432 & 0.244 \\
+& ADWIN with relearning & 23 & 2 & 28 & 35 & 0.067 & 0.054 & 0.060 \\
+Conformance profile & PELT & 23 & 7 & 5 & 30 & 0.583 & 0.189 & 0.286 \\
+Declare profiles & PELT & 23 & 10 & 9 & 27 & 0.526 & 0.270 & 0.357 \\
+Version clustering & Window similarity & 23 & 15 & 10 & 22 & 0.600 & 0.405 & \textbf{0.484} \\
+Cluster frequency & Trained K-means & 23 & 11 & 106 & 26 & 0.094 & 0.297 & 0.143 \\
+Multivariate features & Flow and timing MMD & 23 & 19 & 161 & 18 & 0.106 & 0.514 & 0.175 \\
+& Activity-resource MMD & 18 & 20 & 83 & 10 & 0.194 & 0.667 & 0.301 \\
+Supervised similarity & Independently trained classifier & 23 & 23 & 158 & 14 & 0.127 & 0.622 & 0.211 \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table*}
+
+At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes and raised 72 unmatched alarms. \softwarepm{} version clustering matched 15 episodes and raised 10 unmatched alarms. The control logs accounted for nine and two of those unmatched alarms, respectively. Between these two profiles, Kairo achieved higher recall and version clustering achieved higher precision and micro F1. Both profiles matched five episodes in the historical logs. On Padella, Kairo matched four with 27 unmatched alarms and version clustering matched three with seven unmatched alarms. On Rheon, Kairo matched 12 with 30 unmatched alarms and version clustering matched seven without an unmatched alarm.
+
+Among the other profiles, CV-based indicators matched 25 episodes and raised 325 unmatched alarms. The PELT conformance profile matched seven episodes with five unmatched alarms. Coverage also affects the comparison. Kairo's recent-window resource K-means profile reached micro F1 of 0.370 on its 18 supported logs. On the same logs, version clustering reached 0.440.
 
 \subsection{Detection by Change Scenario}
 \label{sec:assessment-scenarios}
 
-For \textbf{\ref{rq:scenarios}}, we compare profiles in selected scenarios at the primary matching margin defined in \Cref{sec:assessment-scoring}. The examples show which annotated changes the perspective-specific state signals can capture under the tested settings.
+For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compares selected profiles at the primary matching margin defined in \Cref{sec:assessment-scoring}. The rows show which changes each profile matched and how many unmatched alarms it raised on the same scenario logs.
+
+\begin{table*}[!t]
+\caption{Results for selected change scenarios at the primary matching margin of 2.5\%. Each row pools matched episodes (TP), unmatched alarms (FP), and missed episodes (FN) over the named logs. When a row lists several profiles, each achieved the reported counts. For the case-attribute diagnostic, we selected region and amount after inspecting the regional case-mix scenario.}
+\label{tab:assessment-scenario-results}
+\centering
+\small
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{@{}>{\raggedright\arraybackslash}p{0.29\fulllength}l>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{Scenario and logs} & \textbf{Library} & \textbf{Profile} & \textbf{TP} & \textbf{FP} & \textbf{FN} \\
+\midrule
+\textbf{Padella control flow}\newline Logs 05, 08, and 15 & Kairo & Intra-case SOM, recent & 3 & 2 & 0 \\
+& \softwarepm{} & Version clustering & 3 & 2 & 0 \\
+\midrule
+\textbf{Sudden control flow}\newline Rheon Multi 02 & Kairo & Intra-case SOM, previous & 4 & 1 & 0 \\
+& \softwarepm{} & Trace variant frequency, wide & 4 & 0 & 0 \\
+\midrule
+\textbf{Ceravolo control flow}\newline RIO, RIO with noise, and RP & Kairo & Intra-case SOM, previous & 2 & 10 & 1 \\
+& Kairo & Intra-case SOM, recent & 0 & 3 & 3 \\
+& \softwarepm{} & DFG frequency, both profiles & 3 & 0 & 0 \\
+\midrule
+\textbf{Resource reassignment}\newline Rheon Single 11 & Kairo & Resource K-means, SOM, and DBSCAN, each with recent reference & 1 & 0 & 0 \\
+& \softwarepm{} & Activity-resource MMD & 1 & 1 & 0 \\
+& \softwarepm{} & Calendar indicators, enriched PELT & 1 & 1 & 0 \\
+\midrule
+\textbf{Gradual waiting-time change}\newline Rheon Single 15 & Kairo & Inter-case SOM, recent & 1 & 0 & 0 \\
+& \softwarepm{} & Cluster frequency, trained K-means & 1 & 1 & 0 \\
+\midrule
+\textbf{Padella timing}\newline Logs 04, 06, and 10 & Kairo & Resource SOM, previous & 2 & 9 & 1 \\
+& \softwarepm{} & Conformance, fixed Page-Hinkley & 2 & 9 & 1 \\
+\midrule
+\textbf{Regional case mix}\newline Rheon Multi 03 & Kairo & Inter-case SOM, previous & 3 & 2 & 0 \\
+& Kairo & Inter-case SOM, recent & 2 & 0 & 1 \\
+& \softwarepm{} & Calendar indicators, basic and enriched PELT & 0 & 0 & 3 \\
+& \softwarepm{} & Flow and timing MMD & 0 & 0 & 3 \\
+\midrule
+\textbf{Case-attribute diagnostic}\newline Rheon Multi 03 & \softwarepm{} & PELT indicators with case attributes & 3 & 0 & 0 \\
+& \softwarepm{} & MMD with case attributes & 3 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table*}
 
 \paragraph{Control flow.}
-On the three Padella control-flow logs, Kairo's recent-window intra-case SOM and \softwarepm{} version clustering each matched all three injections and each raised two unmatched alarms. On Rheon Multi 02, Kairo's previous-window intra-case SOM matched all four sudden control-flow changes and raised one unmatched alarm. The wide trace variant frequency profile matched all four with no unmatched alarms. Both DFG frequency profiles matched all three Ceravolo injections with no unmatched alarms, including the log with trace noise.
+Intra-case SOM and version clustering matched every control-flow change in the selected Padella logs with the same number of unmatched alarms. Intra-case SOM also matched all four sudden changes in Rheon Multi 02, where the wide trace variant profile raised fewer unmatched alarms. Both DFG frequency profiles matched every Ceravolo change with no unmatched alarms, including the log with trace noise. The previous-window intra-case SOM located two of these changes and raised ten unmatched alarms.
 
 \paragraph{Assignments and timing.}
-All three recent-window Kairo resource profiles matched the sudden reassignment in Rheon Single 11 with no unmatched alarms. The \softwarepm{} resource MMD and enriched indicator PELT profiles also matched it and each raised one unmatched alarm. Kairo's recent-window inter-case SOM matched the gradual waiting-time change in Rheon Single 15 with no unmatched alarms. The trained trace cluster frequency profile matched it and raised one unmatched alarm. \autoref{fig:assessment-rheon-signals} pairs the Kairo resource and inter-case SOM signals for these two changes. On the three Padella timing logs, previous-window resource SOM and fixed-model Page-Hinkley conformance each matched two injections and raised nine unmatched alarms. Both missed the speedup in bank account closures.
+The recent-window resource profiles each located the sudden reassignment in Rheon Single 11 with a single alarm. The recent-window inter-case SOM did the same for the gradual waiting-time change in Rheon Single 15. \autoref{fig:assessment-rheon-signals} shows the SOM signals leading to these two matches. On the Padella timing logs, both the previous-window resource SOM and fixed-model Page-Hinkley conformance missed the speedup in bank account closures and found the remaining two changes.
 
 \input{figures/rheon-signals}
 
 \paragraph{Case composition.}
-On Rheon Multi 03, the dominant region changed three times and returned to region 4 at the last change. Kairo's inter-case SOM with a previous-window reference matched all three shifts and raised two unmatched alarms. The recent-window version matched two with no unmatched alarms. The core \softwarepm{} PELT indicators and flow-and-timing MMD profiles matched none. We then ran a diagnostic with the case attributes supplied explicitly. PELT used region shares and average case amounts, and MMD used region as a categorical feature and amount as a numeric feature. Each detected all three shifts with zero unmatched alarms, including at the 1\% margin. This diagnostic evaluates an attribute choice made after looking at the scenario. It is reported separately from the core ranking.
+On Rheon Multi 03, the dominant region changed three times and returned to region 4 at the last change. Inter-case SOM matched every shift with the previous-window reference and raised fewer alarms with the recent-window reference. The core \softwarepm{} calendar PELT and flow-and-timing MMD profiles raised no alarms. For the diagnostic, we supplied region shares and average case amounts to PELT and gave MMD region as a categorical feature and amount as a numeric feature. Both detected all three shifts with zero unmatched alarms, including at the 1\% margin. The diagnostic illustrates the effect of supplying attributes selected after reviewing the scenario.
 
 \subsection{Sensitivity to the Matching Margin}
 \label{sec:assessment-sensitivity}
 
-For \textbf{\ref{rq:margin}}, we took the profiles that led each library at the primary margin in \autoref{tab:assessment-main-results} and scored them at both alternative margins. At 1\%, micro F1 was 0.231 for Kairo and 0.419 for version clustering. At 5\%, their scores were 0.400 and 0.516. Version clustering retained the higher micro F1 at both margins.
+For \textbf{\ref{rq:margin}}, \autoref{tab:assessment-margin-results} scores the same alarms from the leading full-coverage profiles in \Cref{tab:assessment-kairo-results,tab:assessment-pm4py-results} at all three margins. Both profiles matched more episodes with the wider margin. Version clustering retained the higher micro F1 at every margin.
 
-With the alarms fixed, the margin changes which alarms can match the annotations. For example, the wide DFG likelihood-ratio profile placed two boundaries in Ostovar Loop about 26 hours after their annotated case starts. Both boundaries matched only at the widest margin.
+\begin{table*}[!t]
+\caption{Sensitivity to the matching margin for the two full-coverage profiles with the highest F1 in their libraries at the primary margin of 2.5\%. Each margin is a fraction of the observed span of each log. The 93 Kairo alarms, 25 version clustering alarms, and 37 annotated episodes stay fixed across margins, so changes in TP, FP, and FN come from differences in which alarm times qualify as matches. Precision, recall, and F1 are computed from the pooled counts across all 23 logs.}
+\label{tab:assessment-margin-results}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrrr@{}}
+\toprule
+\textbf{Profile} & \textbf{Margin} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Kairo intra-case K-means, previous & 1\% & 15 & 78 & 22 & 0.161 & 0.405 & 0.231 \\
+& 2.5\% & 21 & 72 & 16 & 0.226 & 0.568 & 0.323 \\
+& 5\% & 26 & 67 & 11 & 0.280 & 0.703 & 0.400 \\
+\midrule
+\softwarepm{} version clustering & 1\% & 13 & 12 & 24 & 0.520 & 0.351 & 0.419 \\
+& 2.5\% & 15 & 10 & 22 & 0.600 & 0.405 & 0.484 \\
+& 5\% & 16 & 9 & 21 & 0.640 & 0.432 & 0.516 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+In Ostovar Loop, the wide DFG likelihood-ratio profile placed both boundaries about 26 hours after their annotated case starts. Both counted as matches only at 5\%.
