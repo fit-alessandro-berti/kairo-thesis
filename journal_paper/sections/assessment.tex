@@ -97,9 +97,15 @@ We fitted the state models to each complete log. We applied min-max scaling to i
 
 The reported runs used event completion times and the library's calendar-aligned grids from \Cref{sec:implementation-library}. The base signal width targeted one fiftieth of the span from the first to the last completion. The resource feature-width target was 20 times that span per event, and the inter-case target was five times that span per case, both with a lower bound of one five-hundredth of the span. We imposed a one-second minimum on all targets and chose the nearest preset durations on a logarithmic scale. Feature widths divide the base signal width so that the grids align.
 
-The profiles use the scores of \Cref{sec:approach-signal}. The previous-window profile used the base signal width and Jensen-Shannon divergence against the previous populated window, with a threshold at the 90th percentile. The recent-window profile doubled the base signal width and used total variation against the mean of the preceding three populated windows, with a threshold at the 95th percentile.
+The previous-window profile used the base signal width and Jensen-Shannon divergence against the previous populated window. The recent-window profile doubled the base width and used total variation against the mean of the preceding three populated windows. Their alarm rules used the 90th and 95th percentiles, respectively.
 
-A signal window was eligible if its score was finite, the entire window lay within the span from first to last completion, and its observation count reached at least 25\% of the median across all populated windows. When eligible scores were available, we computed the stated percentile with linear interpolation and a floor of $10^{-12}$. Each maximal run of eligible windows with touching boundaries and scores at or above the threshold yielded one alarm at the start of its first window. The confirmation time was the last completion because both fitting and threshold selection used the full log.
+\begin{Definition}[Retrospective alarm rule]\label{def:assessment-alarms}
+For one log and Kairo profile, use the windows $V_j$, counts $N_j$, and scores $\lambda_j$ from \Cref{def:signal-windows,def:state-signal}. Let $t_{\min}$ and $t_{\max}$ be the first and last completion times. A window is eligible if it has a finite score, $V_j\subseteq[t_{\min},t_{\max})$, and $N_j\geq\frac14\operatorname{median}(N_1,\ldots,N_m)$.
+
+With eligible scores, the threshold $\theta$ is the greater of $10^{-12}$ and the profile's percentile of those scores, computed by linear interpolation. Each maximal run of eligible windows with touching boundaries and scores at least $\theta$ yields one alarm at $\hat t=b(V_j)$, where $V_j$ is the first window in the run. With no eligible windows, the rule yields no alarms.
+\end{Definition}
+
+The benchmark records the last completion as the confirmation time because fitting and threshold selection use the full log.
 
 \paragraph{\softwarepm{} profiles.}
 We retained each \softwarepm{} implementation's own alarms. Trace window sizes generally scaled with case count, and calendar indicators used bins sized by log duration. When usable service timestamps were missing, timing profiles used gaps between completions. Version clustering used 64 trace windows with a minimum cluster size of four and a segmentation penalty of three. The supervised similarity profile used a local classifier fitted to 24 independent synthetic control-flow logs. For the conformance profile, precision was calculated with the memory-efficient exact Dijkstra solver. On Ostovar Parallel to Sequence, exact alignment took too long with the model first mined from the initial traces. The conformance profiles used a sequential reference based on the medoid of the first 30 completed traces. Detection began after that training prefix, and the adaptive profile could relearn from one completed case following an alarm.
@@ -109,11 +115,13 @@ Before scoring the Bose detector, we corrected two implementation issues. The de
 \subsection{Scoring Protocol}
 \label{sec:assessment-scoring}
 
-We matched estimated alarm times to the annotated drift episodes of \Cref{sec:assessment-logs}, treating identical bounds $[b_i,d_i]$ as one episode (\Cref{def:drift}). Detector comparisons depend on the time margin used for matching~\cite{adams2023experimental}. We used the same margin $\gamma$ for every profile on a given log, equal to 2.5\% of the span from the earliest recorded start or completion to the last completion. We repeated the scoring with margins of 1\% and 5\%.
+We matched estimated alarm times to the annotated drift episodes of \Cref{sec:assessment-logs}, treating identical bounds $[b_i,d_i]$ as one episode (\Cref{def:drift}). For Kairo we used the estimated times of \Cref{def:assessment-alarms}. Detector comparisons depend on the time margin used for matching~\cite{adams2023experimental}. We used the same margin $\gamma$ for every profile on a given log, equal to 2.5\% of the span from the earliest recorded start or completion to the last completion. We repeated the scoring with margins of 1\% and 5\%.
 
-An alarm at $\hat t$ can match episode $i$ if $\hat t\in[b_i-\gamma,d_i+\gamma]$. We chose the one-to-one matching with the most pairs, breaking ties by the smallest total distance to the annotated intervals. Distance is zero inside an interval and is the time to the nearest endpoint otherwise.
+\begin{Definition}[Temporal matching]\label{def:assessment-matching}
+The distance from an estimated alarm time $\hat t$ to episode $i$ is $\max\{b_i-\hat t,0,\hat t-d_i\}$. An alarm can be paired with an episode when this distance is at most the time margin $\gamma$. A matching uses each alarm and episode at most once. The selected matching maximizes the number of pairs and then minimizes their total distance among matchings with that number of pairs.
+\end{Definition}
 
-Matches are true positives, unmatched alarms are false positives, and unmatched episodes are false negatives. The control logs contribute all of their alarms as false positives. For each profile and margin, we sum the counts $\mathrm{TP}$, $\mathrm{FP}$, and $\mathrm{FN}$ over evaluated logs before computing the micro-averaged scores
+Matches from \Cref{def:assessment-matching} are true positives, unmatched alarms are false positives, and unmatched episodes are false negatives. The control logs contribute all of their alarms as false positives. For each profile and margin, we sum the counts $\mathrm{TP}$, $\mathrm{FP}$, and $\mathrm{FN}$ over evaluated logs before computing the micro-averaged scores
 \[
   \begin{aligned}
     \text{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},&

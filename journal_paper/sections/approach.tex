@@ -119,18 +119,28 @@ The original features of a state's members and the trajectories of \Cref{def:sta
 
 \subsection{Measuring Changes in State Frequencies}\label{sec:approach-signal}
 
-Kairo uses the observation anchors $t_p(o)$ of \Cref{def:perspective} as timestamps in the grid construction of \Cref{def:calendar-grid}. These \emph{signal windows} pool labels to estimate the state distribution over each interval. In the window-based perspectives, the grid uses the same alignment convention as the feature grid and its windows are at least as wide (\Cref{def:feature-windows}). Each feature window contributes one label at its start, including windows with no logged events.
+Kairo estimates the behavior $\mathcal P_p$ of \Cref{def:perspective} by grouping the fitted labels according to their observation anchors.
 
-\begin{Definition}[State-frequency drift signal]\label{def:state-signal}
-Let $V_1,\ldots,V_m$ be the signal windows containing at least one observation anchor, in start-time order. Window $V_j$ contains $N_j=|\{o\in O_p:t_p(o)\in V_j\}|$ observations. For the fitted labels $s_p$ and label set $S_p$ of \Cref{sec:approach-states}, its empirical state distribution $P_j\in\mathcal D(S_p)$ has shares
-\[
-  P_j(s)=\frac{|\{o\in O_p:t_p(o)\in V_j,\ s_p(o)=s\}|}{N_j},
-  \qquad s\in S_p .
-\]
-Given a reference distribution $Q_j\in\mathcal D(S_p)$, the score is $\lambda_j=D(P_j,Q_j)$, where $D$ is a nonnegative distribution comparison with $D(P,P)=0$. The drift signal lists $(b(V_j),\lambda_j)$ in start-time order for the windows with a reference.
+\begin{Definition}[Signal windows]\label{def:signal-windows}
+For a perspective $p$ with nonempty $O_p$, choose a width $\Delta_p\in\mathbb R_{>0}$. A signal window is a half-open interval in a calendar grid constructed by the boundary and indexing rules of \Cref{def:calendar-grid}, using $\Delta_p$ in place of $\delta$ and the earliest and latest anchors $t_p(o)$ in place of the earliest and latest event times. When $O_p$ consists of feature windows, the two grids use the same alignment convention and $\Delta_p\geq\delta_p$ (\Cref{def:feature-windows}).
+
+A signal window is populated if it contains at least one observation anchor. List the populated windows as $V_1,\ldots,V_m$ in start-time order. For each $V_j$, let $O_{p,j}=\{o\in O_p:t_p(o)\in V_j\}$ be its observations and $N_j=|O_{p,j}|$ its count.
 \end{Definition}
 
-Kairo uses the previous populated window as a reference, the equal-weight mean of a chosen number of preceding populated windows, or the equal-weight mean of all populated windows, including the current one. The first two options yield scores once enough populated history is available.
+Each feature window contributes one label to the signal window that contains its start, including feature windows with no logged events.
+
+\begin{Definition}[Empirical and reference state distributions]\label{def:state-distributions}
+In a populated window $V_j$ of \Cref{def:signal-windows}, the empirical distribution $P_j\in\mathcal D(S_p)$ gives the shares of the fitted state labels of \Cref{sec:approach-states}
+\[
+  P_j(s)=\frac{|\{o\in O_{p,j}:s_p(o)=s\}|}{N_j},
+  \qquad s\in S_p .
+\]
+A reference $Q_j\in\mathcal D(S_p)$ is a comparison distribution on the same labels. The previous-window rule uses $P_{j-1}$ for $j>1$. The recent-window rule uses the mean of $P_{j-h},\ldots,P_{j-1}$ for a chosen lookback $h\in\mathbb N$ and $j>h$. The whole-log rule uses the mean of $P_1,\ldots,P_m$, including $P_j$. Each mean gives equal weight to the distributions it averages. The first two rules require the stated history of populated windows.
+\end{Definition}
+
+\begin{Definition}[Drift score and signal]\label{def:state-signal}
+Choose a comparison $D\colon\mathcal D(S_p)\times\mathcal D(S_p)\to\mathbb R_{\geq0}$ with $D(P,P)=0$ for every $P\in\mathcal D(S_p)$. With $P_j$ and an available reference $Q_j$ from \Cref{def:state-distributions}, the drift score is $\lambda_j=D(P_j,Q_j)$. The drift signal is the sequence of pairs $(b(V_j),\lambda_j)$ for the windows with a score, in start-time order.
+\end{Definition}
 
 \input{sections/signal-example}
 
