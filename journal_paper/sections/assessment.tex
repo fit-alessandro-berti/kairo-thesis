@@ -162,10 +162,22 @@ Precision requires at least one alarm. Recall and F1 require at least one annota
 \subsection{Comparative Performance Across Logs}
 \label{sec:assessment-results}
 
+% Use linearly interpolated quartile cutoffs for the displayed values in each
+% column, including ties at the cutoffs. Bold takes precedence for optima.
+\definecolor{AssessmentGreen}{HTML}{166534}
+\definecolor{AssessmentRed}{HTML}{A1242F}
+\newcommand{\goodResult}[1]{\textcolor{AssessmentGreen}{#1}}
+\newcommand{\poorResult}[1]{\textcolor{AssessmentRed}{#1}}
+\newcommand{\assessmentResultLegend}{%
+  Bold marks each result column's best displayed values, including ties.
+  \goodResult{Green} and \poorResult{red} mark other values in the best and worst quartiles, respectively.
+  Lower FP and FN are better.%
+}
+
 For \textbf{\ref{rq:comparison}}, \Cref{tab:assessment-kairo-results,tab:assessment-pm4py-results} report every core profile at the primary matching margin. Each row pools the counts over the logs on which that profile ran, including any control logs it covered. We compare the leading profiles on full coverage so they have the same set of annotated episodes and opportunities to raise alarms.
 
 \begin{table*}[!t]
-\caption{Pooled results for every Kairo profile at the primary matching margin of 2.5\%. The Perspective column identifies the state signal used to raise alarms. Previous and recent refer to the settings in \Cref{sec:assessment-config}. The Logs column shows how many of the 23 logs each profile covered. TP counts matched episodes, FP counts unmatched alarms, and FN counts missed episodes. Precision, recall, and F1 use the pooled counts. Bold marks the highest F1 among Kairo profiles with full coverage.}
+\caption{Pooled results for every Kairo profile at the primary matching margin of 2.5\%. The Perspective column identifies the state signal used to raise alarms. Previous and recent refer to the settings in \Cref{sec:assessment-config}. The Logs column shows how many of the 23 logs each profile covered. TP counts matched episodes, FP counts unmatched alarms, and FN counts missed episodes. Precision, recall, and F1 use the pooled counts. \assessmentResultLegend}
 \label{tab:assessment-kairo-results}
 \centering
 \small
@@ -173,32 +185,32 @@ For \textbf{\ref{rq:comparison}}, \Cref{tab:assessment-kairo-results,tab:assessm
 \toprule
 \textbf{Perspective} & \textbf{Clustering} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Intra-case & K-means & Previous & 23 & 21 & 72 & 16 & 0.226 & 0.568 & \textbf{0.323} \\
-& & Recent & 23 & 8 & 25 & 29 & 0.242 & 0.216 & 0.229 \\
-& SOM & Previous & 23 & 20 & 73 & 17 & 0.215 & 0.541 & 0.308 \\
-& & Recent & 23 & 10 & 22 & 27 & 0.312 & 0.270 & 0.290 \\
-& DBSCAN & Previous & 19 & 17 & 58 & 15 & 0.227 & 0.531 & 0.318 \\
-& & Recent & 19 & 9 & 16 & 23 & 0.360 & 0.281 & 0.316 \\
+Intra-case & K-means & Previous & \textbf{23} & \goodResult{21} & 72 & \goodResult{16} & 0.226 & \goodResult{0.568} & \goodResult{0.323} \\
+& & Recent & \textbf{23} & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
+& SOM & Previous & \textbf{23} & \goodResult{20} & \poorResult{73} & 17 & 0.215 & \goodResult{0.541} & 0.308 \\
+& & Recent & \textbf{23} & 10 & \goodResult{22} & \poorResult{27} & \goodResult{0.312} & 0.270 & 0.290 \\
+& DBSCAN & Previous & 19 & \goodResult{17} & 58 & \goodResult{15} & 0.227 & \goodResult{0.531} & \goodResult{0.318} \\
+& & Recent & 19 & \poorResult{9} & \goodResult{16} & 23 & \goodResult{0.360} & 0.281 & \goodResult{0.316} \\
 \midrule
-Resource & K-means & Previous & 18 & 14 & 57 & 16 & 0.197 & 0.467 & 0.277 \\
-& & Recent & 18 & 10 & 14 & 20 & 0.417 & 0.333 & 0.370 \\
-& SOM & Previous & 18 & 16 & 59 & 14 & 0.213 & 0.533 & 0.305 \\
-& & Recent & 18 & 9 & 18 & 21 & 0.333 & 0.300 & 0.316 \\
-& DBSCAN & Previous & 18 & 15 & 75 & 15 & 0.167 & 0.500 & 0.250 \\
-& & Recent & 18 & 6 & 18 & 24 & 0.250 & 0.200 & 0.222 \\
+Resource & K-means & Previous & \poorResult{18} & 14 & 57 & \goodResult{16} & \poorResult{0.197} & 0.467 & 0.277 \\
+& & Recent & \poorResult{18} & 10 & \textbf{14} & 20 & \textbf{0.417} & 0.333 & \textbf{0.370} \\
+& SOM & Previous & \poorResult{18} & 16 & 59 & \textbf{14} & \poorResult{0.213} & \goodResult{0.533} & 0.305 \\
+& & Recent & \poorResult{18} & \poorResult{9} & \goodResult{18} & 21 & \goodResult{0.333} & 0.300 & \goodResult{0.316} \\
+& DBSCAN & Previous & \poorResult{18} & 15 & \poorResult{75} & \goodResult{15} & \poorResult{0.167} & 0.500 & 0.250 \\
+& & Recent & \poorResult{18} & \poorResult{6} & \goodResult{18} & 24 & \goodResult{0.250} & \poorResult{0.200} & \poorResult{0.222} \\
 \midrule
-Inter-case & K-means & Previous & 23 & 18 & 81 & 19 & 0.182 & 0.486 & 0.265 \\
-& & Recent & 23 & 9 & 28 & 28 & 0.243 & 0.243 & 0.243 \\
-& SOM & Previous & 23 & 22 & 80 & 15 & 0.216 & 0.595 & 0.317 \\
-& & Recent & 23 & 8 & 25 & 29 & 0.242 & 0.216 & 0.229 \\
-& DBSCAN & Previous & 23 & 16 & 110 & 21 & 0.127 & 0.432 & 0.196 \\
-& & Recent & 23 & 8 & 28 & 29 & 0.222 & 0.216 & 0.219 \\
+Inter-case & K-means & Previous & \textbf{23} & \goodResult{18} & \poorResult{81} & 19 & \poorResult{0.182} & 0.486 & 0.265 \\
+& & Recent & \textbf{23} & \poorResult{9} & 28 & \poorResult{28} & 0.243 & \poorResult{0.243} & 0.243 \\
+& SOM & Previous & \textbf{23} & \textbf{22} & \poorResult{80} & \goodResult{15} & 0.216 & \textbf{0.595} & \goodResult{0.317} \\
+& & Recent & \textbf{23} & \poorResult{8} & 25 & \poorResult{29} & 0.242 & \poorResult{0.216} & \poorResult{0.229} \\
+& DBSCAN & Previous & \textbf{23} & 16 & \poorResult{110} & 21 & \poorResult{0.127} & 0.432 & \poorResult{0.196} \\
+& & Recent & \textbf{23} & \poorResult{8} & 28 & \poorResult{29} & 0.222 & \poorResult{0.216} & \poorResult{0.219} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[!t]
-\caption{Pooled results for the tested \softwarepm{} profiles from \autoref{tab:assessment-methods} at the primary matching margin of 2.5\%. The activity-resource assignment profile covers the 18 logs with resource data. The other profiles cover all 23 logs. TP, FP, and FN count matched episodes, unmatched alarms, and missed episodes. Bold marks the highest F1 among the \softwarepm{} profiles with full coverage.}
+\caption{Pooled results for the tested \softwarepm{} profiles from \autoref{tab:assessment-methods} at the primary matching margin of 2.5\%. The activity-resource assignment profile covers the 18 logs with resource data. The other profiles cover all 23 logs. TP, FP, and FN count matched episodes, unmatched alarms, and missed episodes. \assessmentResultLegend}
 \label{tab:assessment-pm4py-results}
 \centering
 \small
@@ -207,33 +219,33 @@ Inter-case & K-means & Previous & 23 & 18 & 81 & 19 & 0.182 & 0.486 & 0.265 \\
 \toprule
 \textbf{Implementation} & \textbf{Profile} & \textbf{Logs} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Bose relation count & Relation count & 23 & 18 & 166 & 19 & 0.098 & 0.486 & 0.163 \\
-DFG frequency & Permutation test & 23 & 20 & 89 & 17 & 0.183 & 0.541 & 0.274 \\
-& Wide likelihood-ratio test & 23 & 19 & 74 & 18 & 0.204 & 0.514 & 0.292 \\
-Event relations & Fixed window & 23 & 12 & 88 & 25 & 0.120 & 0.324 & 0.175 \\
-& Adaptive window & 23 & 10 & 72 & 27 & 0.122 & 0.270 & 0.168 \\
-Local completeness & Locally complete windows & 23 & 21 & 280 & 16 & 0.070 & 0.568 & 0.124 \\
-Relation invariance & Stable relations & 23 & 22 & 382 & 15 & 0.054 & 0.595 & 0.100 \\
-Graph metrics & PELT & 23 & 11 & 47 & 26 & 0.190 & 0.297 & 0.232 \\
-Run distribution & Fixed window & 23 & 7 & 73 & 30 & 0.087 & 0.189 & 0.120 \\
-& Adaptive window & 23 & 6 & 55 & 31 & 0.098 & 0.162 & 0.122 \\
-Trace variant frequency & Permutation test & 23 & 18 & 67 & 19 & 0.212 & 0.486 & 0.295 \\
-& Wide permutation test & 23 & 20 & 66 & 17 & 0.233 & 0.541 & 0.325 \\
-Earth Mover distance & Control flow & 23 & 20 & 153 & 17 & 0.116 & 0.541 & 0.190 \\
-& Time-aware & 23 & 12 & 111 & 25 & 0.098 & 0.324 & 0.150 \\
-Calendar indicators & Basic PELT & 23 & 13 & 76 & 24 & 0.146 & 0.351 & 0.206 \\
-& Enriched PELT & 23 & 21 & 120 & 16 & 0.149 & 0.568 & 0.236 \\
-& Basic ADWIN & 23 & 7 & 97 & 30 & 0.067 & 0.189 & 0.099 \\
-CV-based indicators & Enriched PELT & 23 & 25 & 325 & 12 & 0.071 & 0.676 & 0.129 \\
-Conformance & Fixed Page-Hinkley & 23 & 16 & 78 & 21 & 0.170 & 0.432 & 0.244 \\
-& ADWIN with relearning & 23 & 2 & 28 & 35 & 0.067 & 0.054 & 0.060 \\
-Conformance profile & PELT & 23 & 7 & 5 & 30 & 0.583 & 0.189 & 0.286 \\
-Declare profiles & PELT & 23 & 10 & 9 & 27 & 0.526 & 0.270 & 0.357 \\
-Version clustering & Window similarity & 23 & 15 & 10 & 22 & 0.600 & 0.405 & \textbf{0.484} \\
-Cluster frequency & Trained K-means & 23 & 11 & 106 & 26 & 0.094 & 0.297 & 0.143 \\
-Multivariate features & Flow and timing MMD & 23 & 19 & 161 & 18 & 0.106 & 0.514 & 0.175 \\
-& Activity-resource MMD & 18 & 20 & 83 & 10 & 0.194 & 0.667 & 0.301 \\
-Supervised similarity & Independently trained classifier & 23 & 23 & 158 & 14 & 0.127 & 0.622 & 0.211 \\
+Bose relation count & Relation count & \textbf{23} & 18 & \poorResult{166} & 19 & 0.098 & 0.486 & 0.163 \\
+DFG frequency & Permutation test & \textbf{23} & \goodResult{20} & 89 & \goodResult{17} & 0.183 & \goodResult{0.541} & 0.274 \\
+& Wide likelihood-ratio test & \textbf{23} & 19 & 74 & 18 & \goodResult{0.204} & 0.514 & \goodResult{0.292} \\
+Event relations & Fixed window & \textbf{23} & 12 & 88 & 25 & 0.120 & 0.324 & 0.175 \\
+& Adaptive window & \textbf{23} & \poorResult{10} & 72 & \poorResult{27} & 0.122 & \poorResult{0.270} & 0.168 \\
+Local completeness & Locally complete windows & \textbf{23} & \goodResult{21} & \poorResult{280} & \goodResult{16} & \poorResult{0.070} & \goodResult{0.568} & \poorResult{0.124} \\
+Relation invariance & Stable relations & \textbf{23} & \goodResult{22} & \poorResult{382} & \goodResult{15} & \poorResult{0.054} & \goodResult{0.595} & \poorResult{0.100} \\
+Graph metrics & PELT & \textbf{23} & 11 & \goodResult{47} & 26 & 0.190 & 0.297 & 0.232 \\
+Run distribution & Fixed window & \textbf{23} & \poorResult{7} & 73 & \poorResult{30} & \poorResult{0.087} & \poorResult{0.189} & \poorResult{0.120} \\
+& Adaptive window & \textbf{23} & \poorResult{6} & \goodResult{55} & \poorResult{31} & 0.098 & \poorResult{0.162} & \poorResult{0.122} \\
+Trace variant frequency & Permutation test & \textbf{23} & 18 & 67 & 19 & \goodResult{0.212} & 0.486 & \goodResult{0.295} \\
+& Wide permutation test & \textbf{23} & \goodResult{20} & \goodResult{66} & \goodResult{17} & \goodResult{0.233} & \goodResult{0.541} & \goodResult{0.325} \\
+Earth Mover distance & Control flow & \textbf{23} & \goodResult{20} & \poorResult{153} & \goodResult{17} & 0.116 & \goodResult{0.541} & 0.190 \\
+& Time-aware & \textbf{23} & 12 & 111 & 25 & 0.098 & 0.324 & 0.150 \\
+Calendar indicators & Basic PELT & \textbf{23} & 13 & 76 & 24 & 0.146 & 0.351 & 0.206 \\
+& Enriched PELT & \textbf{23} & \goodResult{21} & 120 & \goodResult{16} & 0.149 & \goodResult{0.568} & 0.236 \\
+& Basic ADWIN & \textbf{23} & \poorResult{7} & 97 & \poorResult{30} & \poorResult{0.067} & \poorResult{0.189} & \poorResult{0.099} \\
+CV-based indicators & Enriched PELT & \textbf{23} & \textbf{25} & \poorResult{325} & \goodResult{12} & \poorResult{0.071} & \textbf{0.676} & \poorResult{0.129} \\
+Conformance & Fixed Page-Hinkley & \textbf{23} & 16 & 78 & 21 & 0.170 & 0.432 & 0.244 \\
+& ADWIN with relearning & \textbf{23} & \poorResult{2} & \goodResult{28} & \poorResult{35} & \poorResult{0.067} & \poorResult{0.054} & \poorResult{0.060} \\
+Conformance profile & PELT & \textbf{23} & \poorResult{7} & \textbf{5} & \poorResult{30} & \goodResult{0.583} & \poorResult{0.189} & \goodResult{0.286} \\
+Declare profiles & PELT & \textbf{23} & \poorResult{10} & \goodResult{9} & \poorResult{27} & \goodResult{0.526} & \poorResult{0.270} & \goodResult{0.357} \\
+Version clustering & Window similarity & \textbf{23} & 15 & \goodResult{10} & 22 & \textbf{0.600} & 0.405 & \textbf{0.484} \\
+Cluster frequency & Trained K-means & \textbf{23} & 11 & 106 & 26 & \poorResult{0.094} & 0.297 & 0.143 \\
+Multivariate features & Flow and timing MMD & \textbf{23} & 19 & \poorResult{161} & 18 & 0.106 & 0.514 & 0.175 \\
+& Activity-resource MMD & \poorResult{18} & \goodResult{20} & 83 & \textbf{10} & \goodResult{0.194} & \goodResult{0.667} & \goodResult{0.301} \\
+Supervised similarity & Independently trained classifier & \textbf{23} & \goodResult{23} & \poorResult{158} & \goodResult{14} & 0.127 & \goodResult{0.622} & 0.211 \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
@@ -251,7 +263,7 @@ Among the other profiles, CV-based indicators matched 25 episodes across all thr
 For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compares selected profiles on the same scenario logs at the primary matching margin (\Cref{sec:assessment-scoring}). The scenarios are grouped by the perspective of the annotated change. The Kairo profile names identify the perspective used to generate the alarms.
 
 \begin{table*}[!t]
-\caption{Results for selected change scenarios at the primary matching margin of 2.5\%, grouped by the perspective of the annotated change. Each row pools matched episodes (TP), unmatched alarms (FP), and missed episodes (FN) over the named logs. When a row lists several profiles, each achieved the reported counts. For the case-attribute diagnostic, we selected region and amount after inspecting the regional case-mix scenario.}
+\caption{Results for selected change scenarios at the primary matching margin of 2.5\%, grouped by the perspective of the annotated change. Each row pools matched episodes (TP), unmatched alarms (FP), and missed episodes (FN) over the named logs. When a row lists several profiles, each achieved the reported counts. For the case-attribute diagnostic, we selected region and amount after inspecting the regional case-mix scenario. \assessmentResultLegend}
 \label{tab:assessment-scenario-results}
 \centering
 \small
@@ -261,35 +273,35 @@ For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compa
 \textbf{Scenario and logs} & \textbf{Library} & \textbf{Profile} & \textbf{TP} & \textbf{FP} & \textbf{FN} \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Intra-case changes}} \\
-\textbf{Padella control flow}\newline Logs 05, 08, and 15 & Kairo & Intra-case SOM, recent & 3 & 2 & 0 \\
-& \softwarepm{} & Version clustering & 3 & 2 & 0 \\
+\textbf{Padella control flow}\newline Logs 05, 08, and 15 & Kairo & Intra-case SOM, recent & \goodResult{3} & \poorResult{2} & \textbf{0} \\
+& \softwarepm{} & Version clustering & \goodResult{3} & \poorResult{2} & \textbf{0} \\
 \midrule
-\textbf{Sudden control flow}\newline Rheon Multi 02 & Kairo & Intra-case SOM, previous & 4 & 1 & 0 \\
-& \softwarepm{} & Trace variant frequency, wide & 4 & 0 & 0 \\
+\textbf{Sudden control flow}\newline Rheon Multi 02 & Kairo & Intra-case SOM, previous & \textbf{4} & 1 & \textbf{0} \\
+& \softwarepm{} & Trace variant frequency, wide & \textbf{4} & \textbf{0} & \textbf{0} \\
 \midrule
-\textbf{Ceravolo control flow}\newline RIO, RIO with noise, and RP & Kairo & Intra-case SOM, previous & 2 & 10 & 1 \\
-& Kairo & Intra-case SOM, recent & 0 & 3 & 3 \\
-& \softwarepm{} & DFG frequency, both profiles & 3 & 0 & 0 \\
+\textbf{Ceravolo control flow}\newline RIO, RIO with noise, and RP & Kairo & Intra-case SOM, previous & 2 & \poorResult{10} & \poorResult{1} \\
+& Kairo & Intra-case SOM, recent & \poorResult{0} & \poorResult{3} & \poorResult{3} \\
+& \softwarepm{} & DFG frequency, both profiles & \goodResult{3} & \textbf{0} & \textbf{0} \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Resource changes}} \\
-\textbf{Resource reassignment}\newline Rheon Single 11 & Kairo & Resource K-means, SOM, and DBSCAN, each with recent reference & 1 & 0 & 0 \\
-& \softwarepm{} & Activity-resource MMD & 1 & 1 & 0 \\
-& \softwarepm{} & Calendar indicators, enriched PELT & 1 & 1 & 0 \\
+\textbf{Resource reassignment}\newline Rheon Single 11 & Kairo & Resource K-means, SOM, and DBSCAN, each with recent reference & \poorResult{1} & \textbf{0} & \textbf{0} \\
+& \softwarepm{} & Activity-resource MMD & \poorResult{1} & 1 & \textbf{0} \\
+& \softwarepm{} & Calendar indicators, enriched PELT & \poorResult{1} & 1 & \textbf{0} \\
 \midrule
-\textbf{Padella processing time}\newline Logs 04, 06, and 10 & Kairo & Resource SOM, previous & 2 & 9 & 1 \\
-& \softwarepm{} & Conformance, fixed Page-Hinkley & 2 & 9 & 1 \\
+\textbf{Padella processing time}\newline Logs 04, 06, and 10 & Kairo & Resource SOM, previous & 2 & \poorResult{9} & \poorResult{1} \\
+& \softwarepm{} & Conformance, fixed Page-Hinkley & 2 & \poorResult{9} & \poorResult{1} \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Inter-case changes}} \\
-\textbf{Gradual waiting-time change}\newline Rheon Single 15 & Kairo & Inter-case SOM, recent & 1 & 0 & 0 \\
-& \softwarepm{} & Cluster frequency, trained K-means & 1 & 1 & 0 \\
+\textbf{Gradual waiting-time change}\newline Rheon Single 15 & Kairo & Inter-case SOM, recent & \poorResult{1} & \textbf{0} & \textbf{0} \\
+& \softwarepm{} & Cluster frequency, trained K-means & \poorResult{1} & 1 & \textbf{0} \\
 \midrule
-\textbf{Regional case mix}\newline Rheon Multi 03 & Kairo & Inter-case SOM, previous & 3 & 2 & 0 \\
-& Kairo & Inter-case SOM, recent & 2 & 0 & 1 \\
-& \softwarepm{} & Calendar indicators, basic and enriched PELT & 0 & 0 & 3 \\
-& \softwarepm{} & Flow and timing MMD & 0 & 0 & 3 \\
+\textbf{Regional case mix}\newline Rheon Multi 03 & Kairo & Inter-case SOM, previous & \goodResult{3} & \poorResult{2} & \textbf{0} \\
+& Kairo & Inter-case SOM, recent & 2 & \textbf{0} & \poorResult{1} \\
+& \softwarepm{} & Calendar indicators, basic and enriched PELT & \poorResult{0} & \textbf{0} & \poorResult{3} \\
+& \softwarepm{} & Flow and timing MMD & \poorResult{0} & \textbf{0} & \poorResult{3} \\
 \midrule
-\textbf{Case-attribute diagnostic}\newline Rheon Multi 03 & \softwarepm{} & PELT indicators with case attributes & 3 & 0 & 0 \\
-& \softwarepm{} & MMD with case attributes & 3 & 0 & 0 \\
+\textbf{Case-attribute diagnostic}\newline Rheon Multi 03 & \softwarepm{} & PELT indicators with case attributes & \goodResult{3} & \textbf{0} & \textbf{0} \\
+& \softwarepm{} & MMD with case attributes & \goodResult{3} & \textbf{0} & \textbf{0} \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
@@ -314,7 +326,7 @@ The core \softwarepm{} calendar PELT and flow-and-timing MMD profiles raised no 
 For \textbf{\ref{rq:margin}}, \autoref{tab:assessment-margin-results} scores the same alarms from the leading full-coverage profiles in \Cref{tab:assessment-kairo-results,tab:assessment-pm4py-results} at all three margins. Both profiles matched more episodes with the wider margin. Version clustering retained the higher micro F1 at every margin.
 
 \begin{table*}[!t]
-\caption{Sensitivity to the matching margin for the two full-coverage profiles with the highest F1 in their libraries at the primary margin of 2.5\%. Each margin is a fraction of the observed span of each log. The 93 Kairo alarms, 25 version clustering alarms, and 37 annotated episodes stay fixed across margins, so changes in TP, FP, and FN come from differences in which alarm times qualify as matches. Precision, recall, and F1 are computed from the pooled counts across all 23 logs.}
+\caption{Sensitivity to the matching margin for the two full-coverage profiles with the highest F1 in their libraries at the primary margin of 2.5\%. Each margin is a fraction of the observed span of each log. The 93 Kairo alarms, 25 version clustering alarms, and 37 annotated episodes stay fixed across margins, so changes in TP, FP, and FN come from differences in which alarm times qualify as matches. Precision, recall, and F1 are computed from the pooled counts across all 23 logs. \assessmentResultLegend}
 \label{tab:assessment-margin-results}
 \centering
 \small
@@ -322,13 +334,13 @@ For \textbf{\ref{rq:margin}}, \autoref{tab:assessment-margin-results} scores the
 \toprule
 \textbf{Profile} & \textbf{Margin} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Kairo intra-case K-means, previous & 1\% & 15 & 78 & 22 & 0.161 & 0.405 & 0.231 \\
-& 2.5\% & 21 & 72 & 16 & 0.226 & 0.568 & 0.323 \\
-& 5\% & 26 & 67 & 11 & 0.280 & 0.703 & 0.400 \\
+Kairo intra-case K-means, previous & 1\% & \poorResult{15} & \poorResult{78} & \poorResult{22} & \poorResult{0.161} & \poorResult{0.405} & \poorResult{0.231} \\
+& 2.5\% & \goodResult{21} & \poorResult{72} & \goodResult{16} & \poorResult{0.226} & \goodResult{0.568} & \poorResult{0.323} \\
+& 5\% & \textbf{26} & 67 & \textbf{11} & 0.280 & \textbf{0.703} & 0.400 \\
 \midrule
-\softwarepm{} version clustering & 1\% & 13 & 12 & 24 & 0.520 & 0.351 & 0.419 \\
-& 2.5\% & 15 & 10 & 22 & 0.600 & 0.405 & 0.484 \\
-& 5\% & 16 & 9 & 21 & 0.640 & 0.432 & 0.516 \\
+\softwarepm{} version clustering & 1\% & \poorResult{13} & 12 & \poorResult{24} & 0.520 & \poorResult{0.351} & 0.419 \\
+& 2.5\% & \poorResult{15} & \goodResult{10} & \poorResult{22} & \goodResult{0.600} & \poorResult{0.405} & \goodResult{0.484} \\
+& 5\% & 16 & \textbf{9} & 21 & \textbf{0.640} & 0.432 & \textbf{0.516} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
