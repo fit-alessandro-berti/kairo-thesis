@@ -8,43 +8,45 @@ We assess how well Kairo localizes annotated changes in complete event logs. The
 
 We selected 23 event logs with 156,383 cases, 1,086,668 events, and 37 annotated drift episodes. \autoref{tab:assessment-logs} lists all inputs. The selection covers several kinds of change and uses each selected log in full. The Padella collection injects changes into logs from real processes~\cite{padella2026dataset}. Our sample uses eight logs from five base processes, including two controls with no injected drift. The nine synthetic Rheon logs include sudden and gradual changes to activity order, assignments, workload, waiting time, and case composition~\cite{kairo-thesis}. The six historical logs from the archive of Adams et~al. contain synthetic control-flow changes~\cite{adams2023experimental}. They include a Ceravolo scenario with 15\% trace noise~\cite{tavares2019synthetic}.
 
+The perspective labels describe the changes recorded in the benchmark annotations (\Cref{sec:approach-features}). Intra-case changes affect control flow. Resource changes include reassignments, changes in resource pool size, the Rheon workload scenarios, and the Padella changes to activity processing times. Inter-case changes affect case arrivals, waiting times between activities, or the mix of cases.
+
 \begin{table*}[!t]
-\caption{Event logs used in the comparison. Simultaneous annotations with identical time bounds count as one episode.}
+\caption{Event logs used in the comparison. Drift perspectives follow the benchmark annotations. Simultaneous annotations with identical time bounds count as one episode, as in Rheon Mixed 06.}
 \label{tab:assessment-logs}
 \centering
 \small
 \begin{adjustwidth}{-\extralength}{0cm}
-\begin{tabularx}{\fulllength}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\fulllength}{@{}lrrr>{\raggedright\arraybackslash}p{0.17\fulllength}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Log} & \textbf{Cases} & \textbf{Events} & \textbf{Episodes} & \textbf{Annotated changes} \\
+\textbf{Log} & \textbf{Cases} & \textbf{Events} & \textbf{Episodes} & \textbf{Drift perspective} & \textbf{Annotated changes} \\
 \midrule
-Bose & 6,000 & 58,838 & 4 & Sudden control-flow changes \\
-Ceravolo RIO & 1,000 & 11,395 & 1 & Sudden control-flow change \\
-Ceravolo RIO (15\% noise) & 1,000 & 10,554 & 1 & Sudden control-flow change \\
-Ceravolo RP & 1,000 & 11,009 & 1 & Sudden control-flow change \\
-Ostovar Loop & 2,999 & 100,471 & 2 & Sudden changes involving a loop \\
-Ostovar Parallel to Sequence & 2,999 & 112,011 & 2 & Sudden changes involving parallel and sequential execution \\
+Bose & 6,000 & 58,838 & 4 & Intra-case & Sudden control-flow changes \\
+Ceravolo RIO & 1,000 & 11,395 & 1 & Intra-case & Sudden control-flow change \\
+Ceravolo RIO (15\% noise) & 1,000 & 10,554 & 1 & Intra-case & Sudden control-flow change \\
+Ceravolo RP & 1,000 & 11,009 & 1 & Intra-case & Sudden control-flow change \\
+Ostovar Loop & 2,999 & 100,471 & 2 & Intra-case & Sudden changes involving a loop \\
+Ostovar Parallel to Sequence & 2,999 & 112,011 & 2 & Intra-case & Sudden changes involving parallel and sequential execution \\
 \midrule
-Padella 04 & 8,049 & 51,059 & 1 & Gradual speedup in loan applications \\
-Padella 05 & 10,500 & 52,308 & 1 & Sudden control-flow change in domestic declarations \\
-Padella 06 & 32,429 & 212,721 & 1 & Sudden speedup in bank account closures \\
-Padella 07 & 6,886 & 36,796 & 0 & Request for payment control \\
-Padella 08 & 6,886 & 36,796 & 1 & Sudden control-flow change in requests for payment \\
-Padella 10 & 10,500 & 56,437 & 1 & Sudden slowdown in domestic declarations \\
-Padella 12 & 8,049 & 51,059 & 0 & Loan application control \\
-Padella 15 & 8,000 & 39,493 & 1 & Gradual control-flow change in purchase orders \\
+Padella 04 & 8,049 & 51,059 & 1 & Resource & Gradual speedup in loan applications \\
+Padella 05 & 10,500 & 52,308 & 1 & Intra-case & Sudden control-flow change in domestic declarations \\
+Padella 06 & 32,429 & 212,721 & 1 & Resource & Sudden speedup in bank account closures \\
+Padella 07 & 6,886 & 36,796 & 0 & -- & Request for payment control \\
+Padella 08 & 6,886 & 36,796 & 1 & Intra-case & Sudden control-flow change in requests for payment \\
+Padella 10 & 10,500 & 56,437 & 1 & Resource & Sudden slowdown in domestic declarations \\
+Padella 12 & 8,049 & 51,059 & 0 & -- & Loan application control \\
+Padella 15 & 8,000 & 39,493 & 1 & Intra-case & Gradual control-flow change in purchase orders \\
 \midrule
-Rheon Single 03 & 3,254 & 12,992 & 1 & Sudden control-flow change \\
-Rheon Single 11 & 8,896 & 24,543 & 1 & Sudden resource reassignment \\
-Rheon Single 15 & 9,042 & 72,684 & 1 & Gradual change in waiting time \\
-Rheon Multi 02 & 3,161 & 20,514 & 4 & Sudden control-flow changes \\
-Rheon Multi 03 & 9,523 & 23,852 & 3 & Sudden changes in the regional case mix \\
-Rheon Multi 07 & 3,132 & 15,660 & 3 & Changes in workload, resource pool size, and assignments \\
-Rheon Mixed 06 & 4,796 & 23,980 & 1 & Coincident workload and waiting-time changes \\
-Rheon Mixed 07 & 2,860 & 14,300 & 2 & Changes in workload and case arrival rates \\
-Rheon Mixed 13 & 5,422 & 37,196 & 4 & Changes in control flow, workload, and case arrival rates \\
+Rheon Single 03 & 3,254 & 12,992 & 1 & Intra-case & Sudden control-flow change \\
+Rheon Single 11 & 8,896 & 24,543 & 1 & Resource & Sudden resource reassignment \\
+Rheon Single 15 & 9,042 & 72,684 & 1 & Inter-case & Gradual change in waiting time \\
+Rheon Multi 02 & 3,161 & 20,514 & 4 & Intra-case & Sudden control-flow changes \\
+Rheon Multi 03 & 9,523 & 23,852 & 3 & Inter-case & Sudden changes in the regional case mix \\
+Rheon Multi 07 & 3,132 & 15,660 & 3 & Resource & Changes in workload, resource pool size, and assignments \\
+Rheon Mixed 06 & 4,796 & 23,980 & 1 & Resource, inter-case & Coincident workload and waiting-time changes \\
+Rheon Mixed 07 & 2,860 & 14,300 & 2 & Resource, inter-case & Changes in workload and case arrival rates \\
+Rheon Mixed 13 & 5,422 & 37,196 & 4 & Intra-case, resource, inter-case & Changes in control flow, workload, and case arrival rates \\
 \midrule
-\textbf{Total} & \textbf{156,383} & \textbf{1,086,668} & \textbf{37} & \\
+\textbf{Total} & \textbf{156,383} & \textbf{1,086,668} & \textbf{37} & & \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
@@ -131,7 +133,7 @@ The conformance profiles compare later traces with a reference process model bui
 \subsection{Scoring Protocol}
 \label{sec:assessment-scoring}
 
-We score each profile on each log by matching its estimated change times to the annotated episodes in \Cref{sec:assessment-logs}. For Kairo, we take the estimates from \Cref{def:assessment-alarms}. A sudden drift is annotated at one time point, and a gradual drift has a start and an end (\Cref{def:drift}). Annotations with identical start and end times count as one episode. Matching uses the times alone.
+We score each profile on each log by matching its estimated change times to the annotated episodes in \Cref{sec:assessment-logs}. For Kairo, we take the estimates from \Cref{def:assessment-alarms}. A sudden drift is annotated at one time point, and a gradual drift has a start and an end (\Cref{def:drift}). Annotations with identical start and end times count as one episode. Matching uses the times alone, so a Kairo profile can match an episode annotated under another perspective.
 
 A matching margin allows an alarm close to the annotated episode to count as a match~\cite{truong2020offline}. At the primary setting, this margin is 2.5\% of the log's observed span, measured from the earliest recorded event start or completion to the last completion. All profiles on the same log use the same margin. We also score the same alarms with 1\% and 5\% margins to see how the results depend on that choice.
 
@@ -163,7 +165,7 @@ Precision requires at least one alarm. Recall and F1 require at least one annota
 For \textbf{\ref{rq:comparison}}, \Cref{tab:assessment-kairo-results,tab:assessment-pm4py-results} report every core profile at the primary matching margin. Each row pools the counts over the logs on which that profile ran, including any control logs it covered. We compare the leading profiles on full coverage so they have the same set of annotated episodes and opportunities to raise alarms.
 
 \begin{table*}[!t]
-\caption{Pooled results for every Kairo profile at the primary matching margin of 2.5\%. Previous and recent refer to the profile settings in \Cref{sec:assessment-config}. The Logs column shows how many of the 23 logs each profile covered. TP counts matched episodes, FP counts unmatched alarms, and FN counts missed episodes. Precision, recall, and F1 use those pooled counts. Bold marks the highest F1 among the Kairo profiles with full coverage.}
+\caption{Pooled results for every Kairo profile at the primary matching margin of 2.5\%. The Perspective column identifies the state signal used to raise alarms. Previous and recent refer to the settings in \Cref{sec:assessment-config}. The Logs column shows how many of the 23 logs each profile covered. TP counts matched episodes, FP counts unmatched alarms, and FN counts missed episodes. Precision, recall, and F1 use the pooled counts. Bold marks the highest F1 among Kairo profiles with full coverage.}
 \label{tab:assessment-kairo-results}
 \centering
 \small
@@ -237,17 +239,19 @@ Supervised similarity & Independently trained classifier & 23 & 23 & 158 & 14 & 
 \end{adjustwidth}
 \end{table*}
 
-At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes and raised 72 unmatched alarms. \softwarepm{} version clustering matched 15 episodes and raised 10 unmatched alarms. The control logs accounted for nine and two of those unmatched alarms, respectively. Between these two profiles, Kairo achieved higher recall and version clustering achieved higher precision and micro F1. Both profiles matched five episodes in the historical logs. On Padella, Kairo matched four with 27 unmatched alarms and version clustering matched three with seven unmatched alarms. On Rheon, Kairo matched 12 with 30 unmatched alarms and version clustering matched seven without an unmatched alarm.
+At the primary margin, Kairo's previous-window intra-case K-means profile matched 21 of 37 episodes. The annotations identify 15 as intra-case, four as resource, and two as inter-case. \softwarepm{} version clustering matched 15 intra-case episodes. Kairo raised 72 unmatched alarms and version clustering raised 10. The control logs accounted for nine and two of those unmatched alarms, respectively. Between these profiles, Kairo achieved higher recall and version clustering achieved higher precision and micro F1.
 
-Among the other profiles, CV-based indicators matched 25 episodes and raised 325 unmatched alarms. The PELT conformance profile matched seven episodes with five unmatched alarms. Coverage also affects the comparison. Kairo's recent-window resource K-means profile reached micro F1 of 0.370 on its 18 supported logs. On the same logs, version clustering reached 0.440.
+Each profile matched five intra-case episodes in the historical logs, three in Padella, and seven in Rheon. Kairo also matched the processing-time slowdown in Padella 10. In Rheon it matched two workload changes and a reassignment, all annotated as resource episodes. It matched a regional case-mix shift and a waiting-time change, both annotated as inter-case. On Padella, Kairo raised 27 unmatched alarms and version clustering raised seven. On Rheon, Kairo raised 30 and version clustering raised none.
+
+Among the other profiles, CV-based indicators matched 25 episodes across all three perspectives and raised 325 unmatched alarms. The PELT conformance profile matched seven intra-case episodes with five unmatched alarms. Coverage also affects the comparison. Kairo's recent-window resource K-means profile reached micro F1 of 0.370 on its 18 supported logs. On the same logs, version clustering reached 0.440.
 
 \subsection{Detection by Change Scenario}
 \label{sec:assessment-scenarios}
 
-For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compares selected profiles at the primary matching margin defined in \Cref{sec:assessment-scoring}. The rows show which changes each profile matched and how many unmatched alarms it raised on the same scenario logs.
+For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compares selected profiles on the same scenario logs at the primary matching margin (\Cref{sec:assessment-scoring}). The scenarios are grouped by the perspective of the annotated change. The Kairo profile names identify the perspective used to generate the alarms.
 
 \begin{table*}[!t]
-\caption{Results for selected change scenarios at the primary matching margin of 2.5\%. Each row pools matched episodes (TP), unmatched alarms (FP), and missed episodes (FN) over the named logs. When a row lists several profiles, each achieved the reported counts. For the case-attribute diagnostic, we selected region and amount after inspecting the regional case-mix scenario.}
+\caption{Results for selected change scenarios at the primary matching margin of 2.5\%, grouped by the perspective of the annotated change. Each row pools matched episodes (TP), unmatched alarms (FP), and missed episodes (FN) over the named logs. When a row lists several profiles, each achieved the reported counts. For the case-attribute diagnostic, we selected region and amount after inspecting the regional case-mix scenario.}
 \label{tab:assessment-scenario-results}
 \centering
 \small
@@ -256,6 +260,7 @@ For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compa
 \toprule
 \textbf{Scenario and logs} & \textbf{Library} & \textbf{Profile} & \textbf{TP} & \textbf{FP} & \textbf{FN} \\
 \midrule
+\multicolumn{6}{@{}l}{\textit{Intra-case changes}} \\
 \textbf{Padella control flow}\newline Logs 05, 08, and 15 & Kairo & Intra-case SOM, recent & 3 & 2 & 0 \\
 & \softwarepm{} & Version clustering & 3 & 2 & 0 \\
 \midrule
@@ -266,15 +271,17 @@ For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compa
 & Kairo & Intra-case SOM, recent & 0 & 3 & 3 \\
 & \softwarepm{} & DFG frequency, both profiles & 3 & 0 & 0 \\
 \midrule
+\multicolumn{6}{@{}l}{\textit{Resource changes}} \\
 \textbf{Resource reassignment}\newline Rheon Single 11 & Kairo & Resource K-means, SOM, and DBSCAN, each with recent reference & 1 & 0 & 0 \\
 & \softwarepm{} & Activity-resource MMD & 1 & 1 & 0 \\
 & \softwarepm{} & Calendar indicators, enriched PELT & 1 & 1 & 0 \\
 \midrule
+\textbf{Padella processing time}\newline Logs 04, 06, and 10 & Kairo & Resource SOM, previous & 2 & 9 & 1 \\
+& \softwarepm{} & Conformance, fixed Page-Hinkley & 2 & 9 & 1 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Inter-case changes}} \\
 \textbf{Gradual waiting-time change}\newline Rheon Single 15 & Kairo & Inter-case SOM, recent & 1 & 0 & 0 \\
 & \softwarepm{} & Cluster frequency, trained K-means & 1 & 1 & 0 \\
-\midrule
-\textbf{Padella timing}\newline Logs 04, 06, and 10 & Kairo & Resource SOM, previous & 2 & 9 & 1 \\
-& \softwarepm{} & Conformance, fixed Page-Hinkley & 2 & 9 & 1 \\
 \midrule
 \textbf{Regional case mix}\newline Rheon Multi 03 & Kairo & Inter-case SOM, previous & 3 & 2 & 0 \\
 & Kairo & Inter-case SOM, recent & 2 & 0 & 1 \\
@@ -288,16 +295,18 @@ For \textbf{\ref{rq:scenarios}}, \autoref{tab:assessment-scenario-results} compa
 \end{adjustwidth}
 \end{table*}
 
-\paragraph{Control flow.}
-Intra-case SOM and version clustering matched every control-flow change in the selected Padella logs with the same number of unmatched alarms. Intra-case SOM also matched all four sudden changes in Rheon Multi 02, where the wide trace variant profile raised fewer unmatched alarms. Both DFG frequency profiles matched every Ceravolo change with no unmatched alarms, including the log with trace noise. The previous-window intra-case SOM located two of these changes and raised ten unmatched alarms.
-
-\paragraph{Assignments and timing.}
-The recent-window resource profiles each located the sudden reassignment in Rheon Single 11 with a single alarm. The recent-window inter-case SOM did the same for the gradual waiting-time change in Rheon Single 15. \autoref{fig:assessment-rheon-signals} shows the SOM signals leading to these two matches. On the Padella timing logs, both the previous-window resource SOM and fixed-model Page-Hinkley conformance missed the speedup in bank account closures and found the remaining two changes.
-
 \input{figures/rheon-signals}
 
-\paragraph{Case composition.}
-On Rheon Multi 03, the dominant region changed three times and returned to region 4 at the last change. Inter-case SOM matched every shift with the previous-window reference and raised fewer alarms with the recent-window reference. The core \softwarepm{} calendar PELT and flow-and-timing MMD profiles raised no alarms. For the diagnostic, we supplied region shares and average case amounts to PELT and gave MMD region as a categorical feature and amount as a numeric feature. Both detected all three shifts with zero unmatched alarms, including at the 1\% margin. The diagnostic illustrates the effect of supplying attributes selected after reviewing the scenario.
+\paragraph{Intra-case changes in control flow.}
+Intra-case SOM and version clustering matched every control-flow change in the selected Padella logs with the same number of unmatched alarms. Intra-case SOM also matched all four sudden changes in Rheon Multi 02, where the wide trace variant profile raised fewer unmatched alarms. Both DFG frequency profiles matched every Ceravolo change with no unmatched alarms, including the log with trace noise. The previous-window intra-case SOM located two of these changes and raised ten unmatched alarms.
+
+\paragraph{Resource changes in assignments and processing times.}
+The recent-window resource profiles each located the sudden reassignment in Rheon Single 11 with a single alarm (\autoref{fig:assessment-rheon-signals}a). On Padella, the previous-window resource SOM and fixed-model Page-Hinkley conformance matched the processing-time changes in loan applications and domestic declarations. Both missed the speedup in bank account closures.
+
+\paragraph{Inter-case changes in waiting time and case mix.}
+The recent-window inter-case SOM located the gradual waiting-time change in Rheon Single 15 with a single alarm (\autoref{fig:assessment-rheon-signals}b). On Rheon Multi 03, the dominant region changed three times and returned to region 4 at the last change. Inter-case SOM matched every shift with the previous-window reference and raised fewer alarms with the recent-window reference.
+
+The core \softwarepm{} calendar PELT and flow-and-timing MMD profiles raised no alarms on the regional case-mix log. For the diagnostic, we supplied region shares and average case amounts to PELT and gave MMD region as a categorical feature and amount as a numeric feature. Both detected all three inter-case shifts with zero unmatched alarms, including at the 1\% margin. The diagnostic illustrates the effect of supplying attributes selected after reviewing the scenario.
 
 \subsection{Sensitivity to the Matching Margin}
 \label{sec:assessment-sensitivity}
@@ -324,4 +333,6 @@ Kairo intra-case K-means, previous & 1\% & 15 & 78 & 22 & 0.161 & 0.405 & 0.231 
 \end{tabularx}
 \end{table*}
 
-In Ostovar Loop, the wide DFG likelihood-ratio profile placed both boundaries about 26 hours after their annotated case starts. Both counted as matches only at 5\%.
+Version clustering matched only intra-case episodes at all three margins. At 5\%, both leading profiles matched 16 intra-case episodes. Kairo also matched seven episodes annotated only as resource, two only as inter-case, and the coincident resource and inter-case episode in Rheon Mixed 06.
+
+In Ostovar Loop, the wide DFG likelihood-ratio profile placed both intra-case change boundaries about 26 hours after their annotated case starts. Both counted as matches only at 5\%.

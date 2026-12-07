@@ -13,7 +13,7 @@
     \node[anchor=west,font=\small\bfseries,inner sep=0pt] at (.83,2.61)
       {(a) Resource reassignment};
     \node[anchor=west,font=\small\bfseries,inner sep=0pt] at (7.39,2.61)
-      {(b) Gradual waiting-time change};
+      {(b) Inter-case waiting-time change};
     \node[rotate=90,inner sep=0pt,text=KairoMuted] at (.02,1.14) {Total variation};
 
     \begin{scope}[shift={(.83,0)},x=5.89cm,y=2.28cm]
@@ -63,6 +63,6 @@
     \node[rheon/alarm] at (10.85,-.82) {};
     \node[anchor=west,inner sep=0pt] at (11.04,-.82) {Estimated alarm};
   \end{tikzpicture}
-  \caption{Recent-window Kairo SOM scores for Rheon Single 11 (a) and Rheon Single 15 (b). The annotated change is a point for resource reassignment and an interval for gradual waiting-time change. The diamond marks the alarm at the start of its signal window. Hollow circles mark finite scores from windows excluded from the alarm rule.}
+  \caption{Recent-window Kairo SOM scores from the resource perspective for the sudden reassignment in Rheon Single 11 (a) and from the inter-case perspective for the gradual waiting-time change in Rheon Single 15 (b). The vertical line and shaded interval show the annotated instant of reassignment and the period of the waiting-time transition, respectively. A diamond marks each alarm at the start of its signal window. Hollow circles mark finite scores from windows excluded from the alarm rule.}
   \label{fig:assessment-rheon-signals}
 \end{figure*}
