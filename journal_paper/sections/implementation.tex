@@ -106,7 +106,7 @@ weekly = kairo.compute_state_distributions(states, "7D")
 previous = kairo.compute_drift_signal(weekly, divergence="js")
 kairo.plot_drift_signal(previous, divergence="js").show()
 \end{lstlisting}
-\caption{Python listing for an intra-case analysis. Kairo maps the CSV fields, groups events into three states, and plots the Jensen-Shannon divergence between successive weekly state distributions.}
+\caption{Python listing for weekly intra-case drift analysis of a CSV event log. The code maps the case, activity, and completion-time fields and converts timestamps to UTC. It applies min-max scaling to the intra-case features and fits $k$-means with three clusters to label the events. The plot compares state shares in successive populated seven-day windows using Jensen-Shannon divergence.}
 \label{fig:implementation-python-basic}
 \end{figure*}
 
@@ -123,7 +123,7 @@ comparison = previous.merge(
 ranked = comparison.dropna(subset=["drift_score_recent"])
 print(ranked.nlargest(3, "drift_score_recent").to_string(index=False))
 \end{lstlisting}
-\caption{Python listing for comparing reference distributions. The second score uses the mean of the three preceding populated windows. The output reports both scores and the observation count for up to three windows with the highest recent-reference scores.}
+\caption{Python listing for comparing two references using the weekly state distributions from \autoref{fig:implementation-python-basic}. Both scores use Jensen-Shannon divergence. The first reference uses the preceding populated window's state shares. The second averages the shares from the three preceding populated windows. The code joins both scores and event counts by window start and prints up to three windows ranked by the recent-reference score.}
 \label{fig:implementation-python-review}
 \end{figure*}
 
@@ -138,12 +138,12 @@ The dashboard opens with log upload and column mapping, then offers the same seq
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.8\textwidth]{figures/dashboard-drift.png}
-  \caption{The resource drift view for the synthetic Rheon Single 11 log, cropped to show the threshold slider and three plots. The highest score occurs in the window containing the resource reassignment. The companion plots show the state shares and observation count for each window.}
+  \caption{Resource drift view for the synthetic Rheon Single 11 log. From top to bottom, the plots show Jensen-Shannon scores against the previous populated signal window, counts of contributing resource feature windows, and state shares. Two of the 13 scores reach the slider's threshold of 0.319, marked by the dashed line. The highest score falls in the window containing the resource reassignment. Around that peak, 14 feature windows contribute to each signal window, and the dominant states change.}
   \label{fig:implementation-dashboard}
 \end{figure*}
 
 \begin{table*}[!t]
-  \caption{Dashboard views and the decisions they support. Frequencies count assignments, while distributions show the relative shares within signal windows.}
+  \caption{Dashboard views and the decisions they support, from validating the event mapping and assessing the fit to investigating a candidate change. State profiles compare assignment counts across periods, and trajectories show the order and duration of state visits. The drift view aligns scores with relative state shares and observation counts.}
   \label{tab:implementation-views}
   \centering
   \small
